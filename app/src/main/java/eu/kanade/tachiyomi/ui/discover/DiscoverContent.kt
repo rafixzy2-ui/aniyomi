@@ -59,6 +59,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -399,15 +402,18 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                             ) {
                                                 Text(
-                                                    text = heroItem.title,
-                                                    style = MaterialTheme.typography.titleLarge.copy(
-                                                        fontSize = 28.sp,
-                                                        fontWeight = FontWeight.Bold,
+                                                    text = heroItem.title.uppercase(),
+                                                    style = TextStyle(
+                                                        fontSize = 40.sp,
+                                                        fontWeight = FontWeight.Black,
+                                                        letterSpacing = 3.sp,
+                                                        lineHeight = 44.sp,
+                                                        textAlign = TextAlign.Center,
+                                                        color = Color.White,
+                                                        shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 4f), 12f)
                                                     ),
-                                                    color = Color.White,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
-                                                    textAlign = TextAlign.Center,
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
 
