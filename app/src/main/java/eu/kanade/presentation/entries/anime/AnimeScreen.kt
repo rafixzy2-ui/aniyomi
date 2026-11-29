@@ -457,6 +457,9 @@ private fun AnimeScreenSmallImpl(
                         },
                         onClick = onContinueWatching,
                         expanded = itemListState.shouldExpandFAB(),
+                        containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f),
+                        contentColor = androidx.compose.ui.graphics.Color.White,
+                        elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                     )
                 }
             },

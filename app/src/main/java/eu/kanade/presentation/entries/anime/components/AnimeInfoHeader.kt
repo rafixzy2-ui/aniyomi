@@ -81,7 +81,8 @@ import coil3.request.crossfade
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.ItemCover
-import eu.kanade.tachiyomi.R
+import eu.kanade.presentation.components.orbisymGlass
+import eu.kanade.presentation.components.orbisymGlassCard
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.data.coil.useBackground
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -191,7 +192,10 @@ fun AnimeActionRow(
         }
     }
 
-    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
+    Row(
+        modifier = modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         AnimeActionButton(
             title = if (favorite) {
                 stringResource(MR.strings.in_library)
@@ -277,8 +281,10 @@ fun ExpandableAnimeDescription(
             onRelatedLongClick = onRelatedLongClick,
             relatedDisplayMode = relatedDisplayMode,
             modifier = Modifier
-                .padding(top = 8.dp)
-                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .orbisymGlassCard()
+                .padding(12.dp)
                 .clickableNoIndication { onExpanded(!expanded) },
         )
         val tags = tagsProvider()
@@ -462,19 +468,24 @@ private fun ColumnScope.AnimeContentInfo(
     Spacer(modifier = Modifier.height(2.dp))
 
     Row(
-        modifier = Modifier.secondaryItemAlpha(),
+        modifier = Modifier
+            .orbisymGlass()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .secondaryItemAlpha(),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Filled.PersonOutline,
             contentDescription = null,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(12.dp),
         )
         Text(
             text = author?.takeIf { it.isNotBlank() }
                 ?: stringResource(MR.strings.unknown_author),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+            color = Color.White.copy(alpha = 0.95f),
+            maxLines = 1,
             modifier = Modifier
                 .clickableNoIndication(
                     onLongClick = {
@@ -493,18 +504,23 @@ private fun ColumnScope.AnimeContentInfo(
 
     if (!artist.isNullOrBlank() && author != artist) {
         Row(
-            modifier = Modifier.secondaryItemAlpha(),
+            modifier = Modifier
+                .orbisymGlass()
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .secondaryItemAlpha(),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Filled.Brush,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(12.dp),
             )
             Text(
                 text = artist,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                color = Color.White.copy(alpha = 0.95f),
+                maxLines = 1,
                 modifier = Modifier
                     .clickableNoIndication(
                         onLongClick = { context.copyToClipboard(artist, artist) },
@@ -515,10 +531,13 @@ private fun ColumnScope.AnimeContentInfo(
         }
     }
 
-    Spacer(modifier = Modifier.height(2.dp))
+    Spacer(modifier = Modifier.height(6.dp))
 
     Row(
-        modifier = Modifier.secondaryItemAlpha(),
+        modifier = Modifier
+            .orbisymGlass()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .secondaryItemAlpha(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -535,9 +554,9 @@ private fun ColumnScope.AnimeContentInfo(
             contentDescription = null,
             modifier = Modifier
                 .padding(end = 4.dp)
-                .size(16.dp),
+                .size(12.dp),
         )
-        ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+        ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium)) {
             Text(
                 text = when (status) {
                     SAnime.ONGOING.toLong() -> stringResource(MR.strings.ongoing)
@@ -549,6 +568,7 @@ private fun ColumnScope.AnimeContentInfo(
                     SAnime.UPCOMING.toLong() -> stringResource(AYMR.strings.upcoming)
                     else -> stringResource(MR.strings.unknown)
                 },
+                color = Color.White.copy(alpha = 0.95f),
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
@@ -559,12 +579,13 @@ private fun ColumnScope.AnimeContentInfo(
                     contentDescription = null,
                     modifier = Modifier
                         .padding(end = 4.dp)
-                        .size(16.dp),
+                        .size(12.dp),
                     tint = MaterialTheme.colorScheme.error,
                 )
             }
             Text(
                 text = sourceName,
+                color = Color.White.copy(alpha = 0.95f),
                 modifier = Modifier.clickableNoIndication {
                     doSearch(
                         sourceName,
@@ -602,7 +623,7 @@ private fun AnimeSummary(
             {
                 Text(
                     text = expandedDescription,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
                 )
             },
             {
@@ -610,7 +631,7 @@ private fun AnimeSummary(
                     Text(
                         text = if (expanded) expandedDescription else shrunkDescription,
                         maxLines = Int.MAX_VALUE,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.secondaryItemAlpha(),
                     )
@@ -711,7 +732,10 @@ private fun RowScope.AnimeActionButton(
         modifier = Modifier.weight(1f),
         onLongClick = onLongClick,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.orbisymGlass().padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -722,7 +746,7 @@ private fun RowScope.AnimeActionButton(
             Text(
                 text = title,
                 color = color,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 textAlign = TextAlign.Center,
             )
         }
