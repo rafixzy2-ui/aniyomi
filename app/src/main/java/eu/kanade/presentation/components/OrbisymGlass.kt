@@ -29,15 +29,15 @@ private val GlassPill = RoundedCornerShape(50)
 private val GlassCard = RoundedCornerShape(16.dp)
 
 fun Modifier.orbisymGlass(
-    fill: Float = 0.16f,
-    borderAlpha: Float = 0.30f,
+    fill: Float = 0.24f,
+    borderAlpha: Float = 0.48f,
     shape: Shape = GlassPill,
 ): Modifier = this
     .clip(shape)
     .background(Color.White.copy(alpha = fill))
     .border(width = 1.dp, color = Color.White.copy(alpha = borderAlpha), shape = shape)
 
-fun Modifier.orbisymGlassCard(): Modifier = this.orbisymGlass(fill = 0.09f, borderAlpha = 0.18f, shape = GlassCard)
+fun Modifier.orbisymGlassCard(): Modifier = this.orbisymGlass(fill = 0.14f, borderAlpha = 0.30f, shape = GlassCard)
 
 @Composable
 fun OrbisymGlassChip(
