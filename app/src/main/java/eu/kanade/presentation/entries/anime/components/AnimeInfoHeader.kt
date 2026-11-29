@@ -38,29 +38,32 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.GetApp
+import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -117,12 +120,8 @@ fun AnimeInfoBox(
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box {
-        // Backdrop
-        val backdropGradientColors = listOf(
-            Color.Transparent,
-            MaterialTheme.colorScheme.background,
-        )
+    Box(modifier = modifier.fillMaxWidth()) {
+        // Back layer: cover backdrop
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(anime)
@@ -132,37 +131,74 @@ fun AnimeInfoBox(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .matchParentSize()
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(colors = backdropGradientColors),
-                    )
-                }
-                .blur(4.dp)
-                .alpha(0.2f),
+                .fillMaxWidth()
+                .height(420.dp)
+                .alpha(0.30f),
         )
 
-        // Anime & source info
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            if (!isTabletUi) {
-                AnimeAndSourceTitlesSmall(
-                    appBarPadding = appBarPadding,
-                    anime = anime,
-                    sourceName = sourceName,
-                    isStubSource = isStubSource,
-                    onCoverClick = onCoverClick,
-                    doSearch = doSearch,
-                )
-            } else {
-                AnimeAndSourceTitlesLarge(
-                    appBarPadding = appBarPadding,
-                    anime = anime,
-                    sourceName = sourceName,
-                    isStubSource = isStubSource,
-                    onCoverClick = onCoverClick,
-                    doSearch = doSearch,
-                )
+        // Middle layer: gradient fade
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color.Transparent,
+                            0.45f to Color.Transparent,
+                            1f to MaterialTheme.colorScheme.background,
+                        )
+                    )
+                ),
+        )
+
+        // Top layer: existing header content
+        Box {
+            // Backdrop
+            val backdropGradientColors = listOf(
+                Color.Transparent,
+                MaterialTheme.colorScheme.background,
+            )
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(anime)
+                    .useBackground(true)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(colors = backdropGradientColors),
+                        )
+                    }
+                    .blur(4.dp)
+                    .alpha(0.2f),
+            )
+
+            // Anime & source info
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                if (!isTabletUi) {
+                    AnimeAndSourceTitlesSmall(
+                        appBarPadding = appBarPadding,
+                        anime = anime,
+                        sourceName = sourceName,
+                        isStubSource = isStubSource,
+                        onCoverClick = onCoverClick,
+                        doSearch = doSearch,
+                    )
+                } else {
+                    AnimeAndSourceTitlesLarge(
+                        appBarPadding = appBarPadding,
+                        anime = anime,
+                        sourceName = sourceName,
+                        isStubSource = isStubSource,
+                        onCoverClick = onCoverClick,
+                        doSearch = doSearch,
+                    )
+                }
             }
         }
     }
@@ -172,238 +208,188 @@ fun AnimeInfoBox(
 fun AnimeActionRow(
     favorite: Boolean,
     trackingCount: Int,
-    nextEpisodeDate: Long,
-    isCustomAnime: Boolean,
-    onFavoriteClick: () -> Unit,
-    onTrackingClick: () -> Unit,
-    onEditCategoryClick: () -> Unit,
-    onEditFetchIntervalClick: () -> Unit,
-    onOpenInBrowserClick: () -> Unit,
-    onMigrateClick: () -> Unit,
+    nextUpdate: Instant?,
+    isUserIntervalMode: Boolean,
+    onAddToLibraryClicked: () -> Unit,
+    onWebViewClicked: (() -> Unit)?,
+    onWebViewLongClicked: (() -> Unit)?,
+    onTrackingClicked: (() -> Unit)?,
+    onEditIntervalClicked: (() -> Unit)?,
+    onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val alpha = remember { secondaryItemAlpha }
-    val buttons = mutableListOf<@Composable () -> Unit>()
+    val defaultActionButtonColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
 
-    buttons.add {
-        AnimeActionButton(
-            title = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library),
-            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            color = if (favorite) MaterialTheme.colorScheme.primary else Color.Unspecified,
-            contentColor = if (favorite) MaterialTheme.colorScheme.onPrimary else Color.Unspecified,
-            onClick = onFavoriteClick,
-        )
-    }
-
-    if (favorite) {
-        buttons.add {
-            AnimeActionButton(
-                title = pluralStringResource(MR.plurals.num_trackers, trackingCount, trackingCount),
-                icon = Icons.Outlined.Sync,
-                onClick = onTrackingClick,
-            )
-        }
-
-        if (nextEpisodeDate > 0) {
-            buttons.add {
-                AnimeActionButton(
-                    title = stringResource(MR.strings.next_episode),
-                    icon = Icons.Outlined.Schedule,
-                    onClick = onEditFetchIntervalClick,
-                )
-            }
-        }
-    }
-
-    buttons.add {
-        AnimeActionButton(
-            title = stringResource(MR.strings.action_open_in_browser),
-            icon = Icons.Outlined.Public,
-            onClick = onOpenInBrowserClick,
-        )
-    }
-
-    if (!isStubSource) {
-        buttons.add {
-            AnimeActionButton(
-                title = stringResource(MR.strings.action_migrate),
-                icon = Icons.Outlined.Refresh,
-                onClick = onMigrateClick,
-            )
+    // TODO: show something better when using custom interval
+    val nextUpdateDays = remember(nextUpdate) {
+        return@remember if (nextUpdate != null) {
+            val now = Instant.now()
+            now.until(nextUpdate, ChronoUnit.DAYS).toInt().coerceAtLeast(0)
+        } else {
+            null
         }
     }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
+        modifier = modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        buttons.forEach { it() }
-    }
-}
-
-@Composable
-private fun AnimeActionButton(
-    title: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    color: Color = Color.Unspecified,
-    contentColor: Color = Color.Unspecified,
-) {
-    Box(
-        modifier = Modifier
-            .size(46.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.12f))
-            .border(width = 1.dp, color = Color.White.copy(alpha = 0.22f), shape = CircleShape)
-            .clickableNoIndication(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        androidx.compose.material3.Icon(
-            imageVector = icon,
-            contentDescription = title,
-            tint = Color.White.copy(alpha = 0.92f),
-            modifier = Modifier.size(22.dp),
+        AnimeActionButton(
+            title = if (favorite) {
+                stringResource(MR.strings.in_library)
+            } else {
+                stringResource(MR.strings.add_to_library)
+            },
+            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+            onClick = onAddToLibraryClicked,
+            onLongClick = onEditCategory,
         )
+        AnimeActionButton(
+            title = when (nextUpdateDays) {
+                null -> stringResource(MR.strings.not_applicable)
+                0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
+                else -> pluralStringResource(
+                    MR.plurals.day,
+                    count = nextUpdateDays,
+                    nextUpdateDays,
+                )
+            },
+            icon = Icons.Default.HourglassEmpty,
+            color = if (isUserIntervalMode) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+            onClick = { onEditIntervalClicked?.invoke() },
+        )
+        if (onTrackingClicked != null) {
+            AnimeActionButton(
+                title = if (trackingCount == 0) {
+                    stringResource(MR.strings.manga_tracking_tab)
+                } else {
+                    pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
+                },
+                icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
+                onClick = onTrackingClicked,
+            )
+        }
+
+        if (onWebViewClicked != null) {
+            AnimeActionButton(
+                title = stringResource(MR.strings.action_web_view),
+                icon = Icons.Outlined.Public,
+                color = defaultActionButtonColor,
+                onClick = onWebViewClicked,
+                onLongClick = onWebViewLongClicked,
+            )
+        }
     }
 }
 
 @Composable
-private fun AnimeAndSourceTitlesSmall(
-    appBarPadding: Dp,
-    anime: Anime,
-    sourceName: String,
-    isStubSource: Boolean,
-    onCoverClick: () -> Unit,
-    doSearch: (query: String, global: Boolean) -> Unit,
+fun ExpandableAnimeDescription(
+    defaultExpandState: Boolean,
+    description: String?,
+    tagsProvider: () -> List<String>?,
+    onTagSearch: (String) -> Unit,
+    onCopyTagToClipboard: (tag: String) -> Unit,
+    relations: List<AnimeRelationGroup>,
+    onRelatedClick: (Anime) -> Unit,
+    onRelatedLongClick: (Anime) -> Unit,
+    relatedDisplayMode: LibraryDisplayMode,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp, bottom = 8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ItemCover(
-                cover = ItemCover.Data(
-                    url = anime.thumbnailUrl,
-                    editCover = anime.userCover(),
-                ),
-                modifier = Modifier
-                    .sizeIn(maxWidth = 100.dp, maxNativeWidth = 200.dp)
-                    .weight(1f),
-                onClick = onCoverClick,
+    Column(modifier = modifier) {
+        val (expanded, onExpanded) = rememberSaveable {
+            mutableStateOf(defaultExpandState)
+        }
+        val desc =
+            description.takeIf { !it.isNullOrBlank() } ?: stringResource(
+                MR.strings.description_placeholder,
             )
-            Column(
+        val trimmedDescription = remember(desc) {
+            desc
+                .replace(whitespaceLineRegex, "\n")
+                .trimEnd()
+        }
+        AnimeSummary(
+            expandedDescription = desc,
+            shrunkDescription = trimmedDescription,
+            expanded = expanded,
+            relations = relations,
+            onRelatedClick = onRelatedClick,
+            onRelatedLongClick = onRelatedLongClick,
+            relatedDisplayMode = relatedDisplayMode,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .orbisymGlassCard()
+                .padding(12.dp)
+                .clickableNoIndication { onExpanded(!expanded) },
+        )
+        val tags = tagsProvider()
+        if (!tags.isNullOrEmpty()) {
+            Box(
                 modifier = Modifier
-                    .weight(1.8f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(top = 8.dp)
+                    .padding(vertical = 12.dp)
+                    .animateContentSize(animationSpec = spring())
+                    .fillMaxWidth(),
             ) {
-                SelectionContainer {
-                    Text(
-                        text = anime.title,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
+                var showMenu by remember { mutableStateOf(false) }
+                var tagSelected by remember { mutableStateOf("") }
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(MR.strings.action_search)) },
+                        onClick = {
+                            onTagSearch(tagSelected)
+                            showMenu = false
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
+                        onClick = {
+                            onCopyTagToClipboard(tagSelected)
+                            showMenu = false
+                        },
                     )
                 }
-                Spacer(modifier = Modifier.height(2.dp))
-                if (!anime.author.isNullOrBlank()) {
-                    Row(
-                        modifier = Modifier
-                            .orbisymGlass()
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                if (expanded) {
+                    FlowRow(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
                     ) {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Default.PersonOutline,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            text = anime.author!!,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White.copy(alpha = 0.95f),
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        tags.forEach {
+                            TagsChip(
+                                modifier = DefaultTagChipModifier,
+                                text = it,
+                                onClick = {
+                                    tagSelected = it
+                                    showMenu = true
+                                },
+                            )
+                        }
                     }
-                }
-                val statusText = parseStatus(anime.status)
-                if (statusText != null) {
-                    Row(
-                        modifier = Modifier
-                            .orbisymGlass()
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                } else {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = MaterialTheme.padding.medium),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
                     ) {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Default.HourglassEmpty,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            text = stringResource(statusText),
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White.copy(alpha = 0.95f),
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (sourceName.isNotBlank()) {
-                    Row(
-                        modifier = Modifier
-                            .orbisymGlass()
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                            .clickableNoIndication {
-                                if (!isStubSource) doSearch(sourceName, true)
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Outlined.Public,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            text = sourceName,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White.copy(alpha = 0.95f),
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        items(items = tags) {
+                            TagsChip(
+                                modifier = DefaultTagChipModifier,
+                                text = it,
+                                onClick = {
+                                    tagSelected = it
+                                    showMenu = true
+                                },
+                            )
+                        }
                     }
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        AnimeInfoAdditional(
-            anime = anime,
-            doSearch = doSearch,
-        )
     }
 }
 
@@ -419,215 +405,384 @@ private fun AnimeAndSourceTitlesLarge(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp, bottom = 8.dp),
+            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ItemCover(
-            cover = ItemCover.Data(
-                url = anime.thumbnailUrl,
-                editCover = anime.userCover(),
-            ),
-            modifier = Modifier
-                .sizeIn(maxWidth = 128.dp, maxNativeWidth = 200.dp),
+        ItemCover.Book(
+            modifier = Modifier.fillMaxWidth(0.65f),
+            data = ImageRequest.Builder(LocalContext.current)
+                .data(anime)
+                .crossfade(true)
+                .build(),
+            contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        SelectionContainer {
-            Text(
-                text = anime.title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                ),
-                textAlign = TextAlign.Center,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (!anime.author.isNullOrBlank()) {
-                Row(
-                    modifier = Modifier
-                        .orbisymGlass()
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    androidx.compose.material3.Icon(
-                        imageVector = Icons.Default.PersonOutline,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.85f),
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Text(
-                        text = anime.author!!,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.95f),
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            val statusText = parseStatus(anime.status)
-            if (statusText != null) {
-                Row(
-                    modifier = Modifier
-                        .orbisymGlass()
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    androidx.compose.material3.Icon(
-                        imageVector = Icons.Default.HourglassEmpty,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.85f),
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Text(
-                        text = stringResource(statusText),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.95f),
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (sourceName.isNotBlank()) {
-                Row(
-                    modifier = Modifier
-                        .orbisymGlass()
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                        .clickableNoIndication {
-                            if (!isStubSource) doSearch(sourceName, true)
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    androidx.compose.material3.Icon(
-                        imageVector = Icons.Outlined.Public,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.85f),
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Text(
-                        text = sourceName,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.95f),
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        AnimeInfoAdditional(
-            anime = anime,
+        AnimeContentInfo(
+            title = anime.title,
+            author = anime.author,
+            artist = anime.artist,
+            status = anime.status,
+            sourceName = sourceName,
+            isStubSource = isStubSource,
             doSearch = doSearch,
+            textAlign = TextAlign.Center,
         )
     }
 }
 
 @Composable
-private fun AnimeInfoAdditional(
+private fun AnimeAndSourceTitlesSmall(
+    appBarPadding: Dp,
     anime: Anime,
+    sourceName: String,
+    isStubSource: Boolean,
+    onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val genres = anime.genre
-        if (!genres.isNullOrEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                mainAxisSpacing = 4.dp,
-                crossAxisSpacing = 4.dp,
-            ) {
-                genres.forEach { genre ->
-                    TextButton(
-                        onClick = { doSearch(genre.trim(), true) },
-                        shape = MaterialTheme.shapes.small,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        paddingValues = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = genre.trim(),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
+        ItemCover.Book(
+            modifier = Modifier
+                .sizeIn(maxWidth = 100.dp)
+                .align(Alignment.Top),
+            data = ImageRequest.Builder(LocalContext.current)
+                .data(anime)
+                .crossfade(true)
+                .build(),
+            contentDescription = stringResource(MR.strings.manga_cover),
+            onClick = onCoverClick,
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            AnimeContentInfo(
+                title = anime.title,
+                author = anime.author,
+                artist = anime.artist,
+                status = anime.status,
+                sourceName = sourceName,
+                isStubSource = isStubSource,
+                doSearch = doSearch,
+            )
         }
     }
 }
 
 @Composable
-fun AnimeCoverDialog(
-    anime: Anime,
-    onCoverClick: () -> Unit,
-    onResetCoverClick: (() -> Unit)?,
-    onEditCoverClick: () -> Unit,
-    onDismissRequest: () -> Unit,
+private fun ColumnScope.AnimeContentInfo(
+    title: String,
+    author: String?,
+    artist: String?,
+    status: Long,
+    sourceName: String,
+    isStubSource: Boolean,
+    doSearch: (query: String, global: Boolean) -> Unit,
+    textAlign: TextAlign? = LocalTextStyle.current.textAlign,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        text = {
-            Box(
+    val context = LocalContext.current
+    Text(
+        text = title.ifBlank { stringResource(MR.strings.unknown_title) },
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.clickableNoIndication(
+            onLongClick = {
+                if (title.isNotBlank()) {
+                    context.copyToClipboard(
+                        title,
+                        title,
+                    )
+                }
+            },
+            onClick = { if (title.isNotBlank()) doSearch(title, true) },
+        ),
+        textAlign = textAlign,
+    )
+
+    Spacer(modifier = Modifier.height(2.dp))
+
+    Row(
+        modifier = Modifier
+            .orbisymGlass()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .secondaryItemAlpha(),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.PersonOutline,
+            contentDescription = null,
+            modifier = Modifier.size(12.dp),
+        )
+        Text(
+            text = author?.takeIf { it.isNotBlank() }
+                ?: stringResource(MR.strings.unknown_author),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+            color = Color.White.copy(alpha = 0.95f),
+            maxLines = 1,
+            modifier = Modifier
+                .clickableNoIndication(
+                    onLongClick = {
+                        if (!author.isNullOrBlank()) {
+                            context.copyToClipboard(
+                                author,
+                                author,
+                            )
+                        }
+                    },
+                    onClick = { if (!author.isNullOrBlank()) doSearch(author, true) },
+                ),
+            textAlign = textAlign,
+        )
+    }
+
+    if (!artist.isNullOrBlank() && author != artist) {
+        Row(
+            modifier = Modifier
+                .orbisymGlass()
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .secondaryItemAlpha(),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Brush,
+                contentDescription = null,
+                modifier = Modifier.size(12.dp),
+            )
+            Text(
+                text = artist,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                color = Color.White.copy(alpha = 0.95f),
+                maxLines = 1,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onCoverClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                ItemCover(
-                    cover = ItemCover.Data(
-                        url = anime.thumbnailUrl,
-                        editCover = anime.userCover(),
+                    .clickableNoIndication(
+                        onLongClick = { context.copyToClipboard(artist, artist) },
+                        onClick = { doSearch(artist, true) },
                     ),
+                textAlign = textAlign,
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(6.dp))
+
+    Row(
+        modifier = Modifier
+            .orbisymGlass()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .secondaryItemAlpha(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = when (status) {
+                SAnime.ONGOING.toLong() -> Icons.Outlined.Schedule
+                SAnime.COMPLETED.toLong() -> Icons.Outlined.DoneAll
+                SAnime.LICENSED.toLong() -> Icons.Outlined.AttachMoney
+                SAnime.PUBLISHING_FINISHED.toLong() -> Icons.Outlined.Done
+                SAnime.CANCELLED.toLong() -> Icons.Outlined.Close
+                SAnime.ON_HIATUS.toLong() -> Icons.Outlined.Pause
+                SAnime.UPCOMING.toLong() -> ImageVector.vectorResource(R.drawable.ic_calendar_clock_24dp)
+                else -> Icons.Outlined.Block
+            },
+            contentDescription = null,
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .size(12.dp),
+        )
+        ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium)) {
+            Text(
+                text = when (status) {
+                    SAnime.ONGOING.toLong() -> stringResource(MR.strings.ongoing)
+                    SAnime.COMPLETED.toLong() -> stringResource(MR.strings.completed)
+                    SAnime.LICENSED.toLong() -> stringResource(MR.strings.licensed)
+                    SAnime.PUBLISHING_FINISHED.toLong() -> stringResource(MR.strings.publishing_finished)
+                    SAnime.CANCELLED.toLong() -> stringResource(MR.strings.cancelled)
+                    SAnime.ON_HIATUS.toLong() -> stringResource(MR.strings.on_hiatus)
+                    SAnime.UPCOMING.toLong() -> stringResource(AYMR.strings.upcoming)
+                    else -> stringResource(MR.strings.unknown)
+                },
+                color = Color.White.copy(alpha = 0.95f),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+            DotSeparatorText()
+            if (isStubSource) {
+                Icon(
+                    imageVector = Icons.Filled.Warning,
+                    contentDescription = null,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .sizeIn(maxHeight = 400.dp),
+                        .padding(end = 4.dp)
+                        .size(12.dp),
+                    tint = MaterialTheme.colorScheme.error,
                 )
             }
-        },
-        confirmButton = {
-            if (onResetCoverClick != null) {
-                TextButton(onClick = onResetCoverClick) {
-                    Text(stringResource(MR.strings.action_reset))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onEditCoverClick) {
-                Text(stringResource(MR.strings.action_edit))
-            }
-        },
-    )
+            Text(
+                text = sourceName,
+                color = Color.White.copy(alpha = 0.95f),
+                modifier = Modifier.clickableNoIndication {
+                    doSearch(
+                        sourceName,
+                        false,
+                    )
+                },
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+        }
+    }
 }
 
-private fun parseStatus(status: Long): tachiyomi.i18n.MR.strings? {
-    return when (status) {
-        SAnime.ONGOING -> MR.strings.ongoing
-        SAnime.COMPLETED -> MR.strings.completed
-        SAnime.LICENSED -> MR.strings.licensed
-        SAnime.PUBLISHING_FINISHED -> MR.strings.publishing_finished
-        SAnime.CANCELLED -> MR.strings.cancelled
-        SAnime.ON_HOLD -> MR.strings.on_hold
-        else -> null
+@Composable
+private fun AnimeSummary(
+    expandedDescription: String,
+    shrunkDescription: String,
+    expanded: Boolean,
+    relations: List<AnimeRelationGroup>,
+    onRelatedClick: (Anime) -> Unit,
+    onRelatedLongClick: (Anime) -> Unit,
+    relatedDisplayMode: LibraryDisplayMode,
+    modifier: Modifier = Modifier,
+) {
+    val animProgress by animateFloatAsState(if (expanded) 1f else 0f)
+    Layout(
+        modifier = modifier.clipToBounds(),
+        contents = listOf(
+            {
+                Text(
+                    text = "\n\n", // Shows at least 3 lines
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            {
+                Text(
+                    text = expandedDescription,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                )
+            },
+            {
+                SelectionContainer {
+                    Text(
+                        text = if (expanded) expandedDescription else shrunkDescription,
+                        maxLines = Int.MAX_VALUE,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.secondaryItemAlpha(),
+                    )
+                }
+            },
+            {
+                Column {
+                    if (relations.isNotEmpty()) {
+                        RelatedAnimeRows(
+                            relations = relations,
+                            onRelatedClick = onRelatedClick,
+                            onRelatedLongClick = onRelatedLongClick,
+                            displayMode = relatedDisplayMode,
+                        )
+                    }
+                }
+            },
+            {
+                val colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                Box(
+                    modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_caret_down)
+                    Icon(
+                        painter = rememberAnimatedVectorPainter(image, !expanded),
+                        contentDescription = stringResource(
+                            if (expanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
+                        ),
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.background(Brush.radialGradient(colors = colors.asReversed())),
+                    )
+                }
+            },
+        ),
+    ) { (shrunk, expanded, actual, related, scrim), constraints ->
+        val shrunkHeight = shrunk.single()
+            .measure(constraints)
+            .height
+        val expandedHeight = expanded.single()
+            .measure(constraints)
+            .height
+        val heightDelta = expandedHeight - shrunkHeight
+        val scrimHeight = 24.dp.roundToPx()
+
+        val actualPlaceable = actual.single()
+            .measure(constraints)
+        val relatedPlaceable = related.single()
+            .measure(constraints)
+        val scrimPlaceable = scrim.single()
+            .measure(Constraints.fixed(width = constraints.maxWidth, height = scrimHeight))
+
+        val descriptionHeight = shrunkHeight + ((heightDelta + scrimHeight) * animProgress).roundToInt()
+        val relatedHeight = (relatedPlaceable.height * animProgress).roundToInt()
+        val bottomPadding = if (relatedPlaceable.height > 0) {
+            (16.dp.roundToPx() * animProgress).roundToInt()
+        } else {
+            0
+        }
+
+        layout(constraints.maxWidth, descriptionHeight + relatedHeight + bottomPadding) {
+            actualPlaceable.place(0, 0)
+            relatedPlaceable.place(0, descriptionHeight)
+
+            val scrimY = descriptionHeight + relatedHeight + bottomPadding - scrimHeight
+            scrimPlaceable.place(0, scrimY)
+        }
+    }
+}
+
+private val DefaultTagChipModifier = Modifier.padding(vertical = 4.dp)
+
+@Composable
+private fun TagsChip(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        SuggestionChip(
+            modifier = modifier,
+            onClick = onClick,
+            label = { Text(text = text, style = MaterialTheme.typography.bodySmall) },
+        )
+    }
+}
+
+@Composable
+private fun AnimeActionButton(
+    title: String,
+    icon: ImageVector,
+    color: Color,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+) {
+    TextButton(
+        onClick = onClick,
+        onLongClick = onLongClick,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f))
+                .border(width = 1.dp, color = Color.White.copy(alpha = 0.22f), shape = CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+                tint = Color.White.copy(alpha = 0.92f),
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
