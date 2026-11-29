@@ -121,36 +121,6 @@ fun AnimeInfoBox(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
-        // Back layer: cover backdrop
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(anime)
-                .useBackground(true)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(420.dp)
-                .alpha(0.30f),
-        )
-
-        // Middle layer: gradient fade
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            0.45f to Color.Transparent,
-                            1f to MaterialTheme.colorScheme.background,
-                        )
-                    )
-                ),
-        )
-
         // Top layer: existing header content
         Box {
             // Backdrop
