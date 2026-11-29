@@ -417,43 +417,77 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
 
-                                                val detailsList = mutableListOf<String>()
-                                                heroItem.format?.let { detailsList.add(it) }
-                                                val genresPart = heroItem.genres.take(2)
-                                                if (genresPart.isNotEmpty()) {
-                                                    detailsList.add(genresPart.joinToString(", "))
-                                                }
-                                                heroItem.year?.let { detailsList.add(it.toString()) }
-                                                heroItem.score?.let { detailsList.add("★ %.1f".format(it / 10.0)) }
+                                                val chipModifier = Modifier
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(Color.White.copy(alpha = 0.14f))
+                                                    .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(50))
+                                                    .padding(horizontal = 10.dp, vertical = 5.dp)
 
-                                                if (detailsList.isNotEmpty()) {
-                                                    Text(
-                                                        text = detailsList.joinToString(" • "),
-                                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                                            fontSize = 14.sp
-                                                        ),
-                                                        color = Color.White.copy(alpha = 0.8f),
-                                                        textAlign = TextAlign.Center,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                    Spacer(modifier = Modifier.height(12.dp))
-                                                }
+                                                val formatYear = listOfNotNull(heroItem.format, heroItem.year?.toString()).joinToString(" · ")
+                                                val genresPart = heroItem.genres.take(2).joinToString(" · ")
+                                                val scorePart = heroItem.score?.let { "★ %.1f".format(it / 10.0) }
 
-                                                Button(
-                                                    onClick = { openAnime(heroItem.title, heroImageUrl) },
+                                                Row(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
-                                                        .height(48.dp),
-                                                    colors = ButtonDefaults.buttonColors(
-                                                        containerColor = Color.White,
-                                                        contentColor = Color.Black
-                                                    ),
-                                                    shape = RoundedCornerShape(24.dp)
+                                                        .padding(horizontal = 20.dp),
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    if (formatYear.isNotEmpty()) {
+                                                        Box(modifier = chipModifier) {
+                                                            Text(
+                                                                text = formatYear,
+                                                                fontSize = 11.sp,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                letterSpacing = 0.4.sp,
+                                                                color = Color.White.copy(alpha = 0.95f),
+                                                                maxLines = 1,
+                                                            )
+                                                        }
+                                                    }
+                                                    if (genresPart.isNotEmpty()) {
+                                                        Box(modifier = chipModifier) {
+                                                            Text(
+                                                                text = genresPart,
+                                                                fontSize = 11.sp,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                letterSpacing = 0.4.sp,
+                                                                color = Color.White.copy(alpha = 0.95f),
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                            )
+                                                        }
+                                                    }
+                                                    if (scorePart != null) {
+                                                        Box(modifier = chipModifier) {
+                                                            Text(
+                                                                text = scorePart,
+                                                                fontSize = 11.sp,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                letterSpacing = 0.4.sp,
+                                                                color = Color.White.copy(alpha = 0.95f),
+                                                                maxLines = 1,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.height(12.dp))
+
+                                                Box(
+                                                    modifier = Modifier
+                                                        .clip(RoundedCornerShape(50))
+                                                        .background(Color.White.copy(alpha = 0.18f))
+                                                        .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(50))
+                                                        .clickable(onClick = { openAnime(heroItem.title, heroImageUrl) })
+                                                        .padding(horizontal = 20.dp, vertical = 9.dp)
                                                 ) {
                                                     Text(
                                                         text = "View Details",
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        letterSpacing = 0.5.sp,
+                                                        color = Color.White,
                                                     )
                                                 }
                                             }
