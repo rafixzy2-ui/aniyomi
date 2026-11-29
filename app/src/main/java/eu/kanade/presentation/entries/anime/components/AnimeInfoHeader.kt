@@ -196,7 +196,7 @@ fun AnimeActionRow(
 
     Row(
         modifier = modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         AnimeActionButton(
             title = if (favorite) {
@@ -722,7 +722,7 @@ private fun TagsChip(
 }
 
 @Composable
-private fun RowScope.AnimeActionButton(
+private fun AnimeActionButton(
     title: String,
     icon: ImageVector,
     color: Color,
@@ -731,25 +731,21 @@ private fun RowScope.AnimeActionButton(
 ) {
     TextButton(
         onClick = onClick,
-        modifier = Modifier.weight(1f),
         onLongClick = onLongClick,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.orbisymGlass().padding(horizontal = 8.dp, vertical = 6.dp),
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f))
+                .border(width = 1.dp, color = Color.White.copy(alpha = 0.22f), shape = CircleShape),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = title,
-                color = color,
-                fontSize = 10.sp,
-                textAlign = TextAlign.Center,
+                contentDescription = title,
+                tint = Color.White.copy(alpha = 0.92f),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
