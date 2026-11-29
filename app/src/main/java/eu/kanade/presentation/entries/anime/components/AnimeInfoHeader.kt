@@ -131,7 +131,6 @@ fun AnimeInfoBox(
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(anime)
-                    .useBackground(true)
                     .crossfade(true)
                     .build(),
                 contentDescription = null,
@@ -144,7 +143,7 @@ fun AnimeInfoBox(
                             brush = Brush.verticalGradient(colors = backdropGradientColors),
                         )
                     }
-                    .alpha(0.45f),
+                    .alpha(0.9f),
             )
 
             // Anime & source info
