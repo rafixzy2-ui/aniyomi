@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.graphics.drawable.toBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -45,7 +44,7 @@ fun rememberCoverTint(model: Any?): Color? {
                     .build()
                 val executeResult = context.imageLoader.execute(request)
                 if (executeResult is SuccessResult) {
-                    executeResult.image.toBitmap()
+                    val bitmap = (executeResult.image as? coil3.BitmapImage)?.bitmap
                 } else {
                     null
                 }
