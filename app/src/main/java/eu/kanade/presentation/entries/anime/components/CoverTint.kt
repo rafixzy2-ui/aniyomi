@@ -15,26 +15,28 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.drawable.toBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.asDrawable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 
+private val FALLBACK_TINT = Color(0xFF3A3A4A)
 private const val TOP_ALPHA = 0.35f
 private const val BOTTOM_ALPHA = 0.10f
 
 @Composable
 fun rememberCoverTint(model: Any?): Color? {
-    return Color(0xFF8E44AD)
     val context = LocalContext.current
     var tint by remember(model) { mutableStateOf<Color?>(null) }
 
     LaunchedEffect(model) {
         if (model == null) {
-            tint = null
+            tint = FALLBACK_TINT
             return@LaunchedEffect
         }
         try {
@@ -45,7 +47,7 @@ fun rememberCoverTint(model: Any?): Color? {
                     .build()
                 val executeResult = context.imageLoader.execute(request)
                 if (executeResult is SuccessResult) {
-                    (executeResult.image as? coil3.BitmapImage)?.bitmap
+                    executeResult.image.asDrawable(context.resources).toBitmap()
                 } else {
                     null
                 }
@@ -94,33 +96,34 @@ fun rememberCoverTint(model: Any?): Color? {
                     hsv[2] = min(hsv[2], 0.55f)
                     val adjustedColorInt = android.graphics.Color.HSVToColor(hsv)
                     tint = Color(adjustedColorInt)
+                } else {
+                    tint = FALLBACK_TINT
                 }
+            } else {
+                tint = FALLBACK_TINT
             }
         } catch (_: Exception) {
-            tint = null
+            tint = FALLBACK_TINT
         }
     }
 
-    return tint
+    return tint ?: FALLBACK_TINT
 }
 
 fun Modifier.coverTintBackground(tint: Color?): Modifier = composed {
-    if (tint == null) {
-        this
-    } else {
-        val animatedColor by animateColorAsState(
-            targetValue = tint,
-            animationSpec = tween(500),
-            label = "CoverTintBackground",
+    val activeTint = tint ?: FALLBACK_TINT
+    val animatedColor by animateColorAsState(
+        targetValue = activeTint,
+        animationSpec = tween(500),
+        label = "CoverTintBackground",
+    )
+    this.drawBehind {
+        drawRect(
+            brush = Brush.verticalGradient(
+                0f to animatedColor.copy(alpha = TOP_ALPHA),
+                0.55f to animatedColor.copy(alpha = (TOP_ALPHA + BOTTOM_ALPHA) / 2f),
+                1f to animatedColor.copy(alpha = BOTTOM_ALPHA),
+            ),
         )
-        this.drawBehind {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to animatedColor.copy(alpha = TOP_ALPHA),
-                    0.55f to animatedColor.copy(alpha = (TOP_ALPHA + BOTTOM_ALPHA) / 2f),
-                    1f to animatedColor.copy(alpha = BOTTOM_ALPHA),
-                ),
-            )
-        }
     }
 }
