@@ -67,6 +67,8 @@ import eu.kanade.presentation.entries.EntryScreenItem
 import eu.kanade.presentation.entries.anime.components.AnimeActionRow
 import eu.kanade.presentation.entries.anime.components.AnimeEpisodeListItem
 import eu.kanade.presentation.entries.anime.components.AnimeInfoBox
+import eu.kanade.presentation.entries.anime.components.coverTintBackground
+import eu.kanade.presentation.entries.anime.components.rememberCoverTint
 import eu.kanade.presentation.entries.anime.components.AnimeSeasonListItem
 import eu.kanade.presentation.entries.anime.components.EpisodeDownloadAction
 import eu.kanade.presentation.entries.anime.components.ExpandableAnimeDescription
@@ -465,8 +467,10 @@ private fun AnimeScreenSmallImpl(
             },
         ) { contentPadding ->
             val topPadding = contentPadding.calculateTopPadding()
+            val tint = rememberCoverTint(state.anime)
 
             PullRefresh(
+                modifier = Modifier.coverTintBackground(tint),
                 refreshing = state.isRefreshingData,
                 onRefresh = onRefresh,
                 enabled = !isAnySelected,
