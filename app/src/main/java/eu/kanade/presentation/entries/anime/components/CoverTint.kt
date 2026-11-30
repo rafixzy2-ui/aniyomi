@@ -42,11 +42,10 @@ fun rememberCoverTint(model: Any?): Color? {
                 val request = ImageRequest.Builder(context)
                     .data(model)
                     .size(48, 48)
-                    .allowHardware(false)
                     .build()
                 val executeResult = context.imageLoader.execute(request)
                 if (executeResult is SuccessResult) {
-                    executeResult.image.asDrawable(context.resources).toBitmap()
+                    executeResult.image.toBitmap()
                 } else {
                     null
                 }
