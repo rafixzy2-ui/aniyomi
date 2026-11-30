@@ -810,7 +810,9 @@ fun AnimeScreenLargeImpl(
                 }
             },
         ) { contentPadding ->
+            val tint = rememberCoverTint(state.anime)
             PullRefresh(
+                modifier = Modifier.coverTintBackground(tint),
                 refreshing = state.isRefreshingData,
                 onRefresh = onRefresh,
                 enabled = !isAnySelected,
