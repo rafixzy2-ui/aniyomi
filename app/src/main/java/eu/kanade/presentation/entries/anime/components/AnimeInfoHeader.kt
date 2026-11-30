@@ -126,6 +126,7 @@ fun AnimeInfoBox(
             // Backdrop
             val backdropGradientColors = listOf(
                 Color.Transparent,
+                Color.Transparent,
                 MaterialTheme.colorScheme.background,
             )
             AsyncImage(
@@ -139,7 +140,8 @@ fun AnimeInfoBox(
                     .matchParentSize()
                     .drawWithContent {
                         drawContent()
-                        drawRect(
+                        scale(1f, 2.6f) { drawContent() }
+                        drawRect(size = androidx.compose.ui.geometry.Size(this.size.width, this.size.height + 1600f),
                             brush = Brush.verticalGradient(colors = backdropGradientColors),
                         )
                     }
