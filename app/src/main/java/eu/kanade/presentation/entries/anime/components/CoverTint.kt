@@ -44,7 +44,7 @@ fun rememberCoverTint(model: Any?): Color? {
                     .build()
                 val executeResult = context.imageLoader.execute(request)
                 if (executeResult is SuccessResult) {
-                    val bitmap = (executeResult.image as? coil3.BitmapImage)?.bitmap
+                    (executeResult.image as? coil3.BitmapImage)?.bitmap
                 } else {
                     null
                 }
