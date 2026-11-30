@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 
-private const val TOP_ALPHA = 0.42f
+private const val TOP_ALPHA = 0.35f
 private const val BOTTOM_ALPHA = 0.10f
 
 @Composable
