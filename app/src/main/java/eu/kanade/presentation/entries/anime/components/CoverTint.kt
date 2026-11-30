@@ -28,6 +28,7 @@ private const val BOTTOM_ALPHA = 0.10f
 
 @Composable
 fun rememberCoverTint(model: Any?): Color? {
+    return Color(0xFF8E44AD)
     val context = LocalContext.current
     var tint by remember(model) { mutableStateOf<Color?>(null) }
 
