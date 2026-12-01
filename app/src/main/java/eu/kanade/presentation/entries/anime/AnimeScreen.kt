@@ -408,7 +408,7 @@ private fun AnimeScreenSmallImpl(
                     onSelectAll = { onAllEpisodeSelected(true) },
                     onInvertSelection = { onInvertSelection() },
                     titleAlphaProvider = { titleAlpha },
-                    backgroundAlphaProvider = { backgroundAlpha },
+                    backgroundAlphaProvider = { 0f },
                     isManga = false,
                     modifier = Modifier.onSizeChanged { toolbarHeight = it.height },
                 )
