@@ -271,12 +271,20 @@ fun AppBarActions(
             IconButton(
                 onClick = { showMenu = !showMenu },
             ) {
-                Icon(
-                    Icons.Outlined.MoreVert,
-                    contentDescription = stringResource(
-                        MR.strings.action_menu_overflow_description,
-                    ),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .orbisymGlass(fill = 0.10f, borderAlpha = 0.22f, shape = CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.MoreVert,
+                        contentDescription = stringResource(
+                            MR.strings.action_menu_overflow_description,
+                        ),
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
 
