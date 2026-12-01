@@ -1,9 +1,10 @@
 package eu.kanade.presentation.entries.anime
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
-import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -408,7 +409,6 @@ private fun AnimeScreenSmallImpl(
                     onInvertSelection = { onInvertSelection() },
                     titleAlphaProvider = { titleAlpha },
                     backgroundAlphaProvider = { backgroundAlpha },
-                    containerColor = Color.Transparent,
                     isManga = false,
                     modifier = Modifier.onSizeChanged { toolbarHeight = it.height },
                 )
@@ -810,9 +810,7 @@ fun AnimeScreenLargeImpl(
                 }
             },
         ) { contentPadding ->
-            val tint = rememberCoverTint(state.anime)
             PullRefresh(
-                modifier = Modifier.coverTintBackground(tint),
                 refreshing = state.isRefreshingData,
                 onRefresh = onRefresh,
                 enabled = !isAnySelected,
