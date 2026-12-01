@@ -143,7 +143,7 @@ fun AnimeInfoBox(
                             brush = Brush.verticalGradient(colors = backdropGradientColors),
                         )
                     }
-                    .alpha(0.35f),
+                    .alpha(0.12f),
             )
 
             // Anime & source info
