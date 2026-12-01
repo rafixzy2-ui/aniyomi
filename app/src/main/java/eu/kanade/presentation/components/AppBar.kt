@@ -3,11 +3,14 @@ package eu.kanade.presentation.components
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -146,7 +149,14 @@ fun AppBar(
                 } else {
                     navigateUp?.let {
                         IconButton(onClick = it) {
-                            UpIcon(navigationIcon = navigationIcon)
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .orbisymGlass(fill = 0.10f, borderAlpha = 0.22f, shape = CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                UpIcon(navigationIcon = navigationIcon)
+                            }
                         }
                     }
                 }
@@ -230,11 +240,19 @@ fun AppBarActions(
                 onClick = it.onClick,
                 enabled = it.enabled,
             ) {
-                Icon(
-                    imageVector = it.icon,
-                    tint = it.iconTint ?: LocalContentColor.current,
-                    contentDescription = it.title,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .orbisymGlass(fill = 0.10f, borderAlpha = 0.22f, shape = CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = it.icon,
+                        tint = it.iconTint ?: LocalContentColor.current,
+                        contentDescription = it.title,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
     }
