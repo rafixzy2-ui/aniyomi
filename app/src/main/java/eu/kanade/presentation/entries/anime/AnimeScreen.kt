@@ -409,10 +409,6 @@ private fun AnimeScreenSmallImpl(
                     onInvertSelection = { onInvertSelection() },
                     titleAlphaProvider = { titleAlpha },
                     backgroundAlphaProvider = { backgroundAlpha },
-                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                        scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    ),
                     isManga = false,
                     modifier = Modifier.onSizeChanged { toolbarHeight = it.height },
                 )
