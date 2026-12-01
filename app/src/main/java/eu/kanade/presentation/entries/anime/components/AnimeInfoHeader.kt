@@ -66,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -140,10 +141,11 @@ fun AnimeInfoBox(
                     .drawWithContent {
                         drawContent()
                         drawRect(
-                            brush = Brush.verticalGradient(colors = backdropGradientColors),
+                            brush = Brush.verticalGradient(colors = listOf(Color.Black, Color.Transparent)),
+                            blendMode = BlendMode.DstIn,
                         )
                     }
-                    .alpha(0.12f),
+                    .alpha(0.45f),
             )
 
             // Anime & source info
