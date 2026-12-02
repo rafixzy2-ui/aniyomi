@@ -66,9 +66,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -127,30 +129,37 @@ fun AnimeInfoBox(
                 Color.Transparent,
                 MaterialTheme.colorScheme.background,
             )
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(anime)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .alpha(0.45f),
-            )
-
-            // Fades the backdrop into the page so it vanishes smoothly instead of ending on a line.
+            // The backdrop continues below this header so it also sits behind the action buttons.
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Transparent,
-                            0.25f to Color.Transparent,
-                            1.0f to Color.Black,
+                    .bleedBottom(112.dp),
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(anime)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .alpha(0.45f),
+                )
+
+                // Fades the backdrop into the page so it vanishes smoothly instead of ending on a line.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to Color.Transparent,
+                                0.20f to Color.Transparent,
+                                1.0f to Color.Black,
+                            ),
                         ),
-                    ),
-            )
+                )
+            }
 
             // Anime & source info
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -462,7 +471,13 @@ private fun ColumnScope.AnimeContentInfo(
     val context = LocalContext.current
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.headlineSmall.copy(
+            fontSize = 26.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+            shadow = Shadow(color = Color.Black.copy(alpha = 0.55f), blurRadius = 12f),
+        ),
         modifier = Modifier.clickableNoIndication(
             onLongClick = {
                 if (title.isNotBlank()) {
@@ -711,6 +726,21 @@ private fun AnimeSummary(
             val scrimY = descriptionHeight + relatedHeight + bottomPadding - scrimHeight
             scrimPlaceable.place(0, scrimY)
         }
+    }
+}
+
+/**
+ * Measures the content with [extra] height added, but keeps the original height for layout,
+ * so the content is drawn below its own bounds (used to let the backdrop reach the action row).
+ */
+private fun Modifier.bleedBottom(extra: Dp): Modifier = layout { measurable, constraints ->
+    if (!constraints.hasBoundedHeight) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    } else {
+        val height = constraints.maxHeight + extra.roundToPx()
+        val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
+        layout(placeable.width, constraints.maxHeight) { placeable.place(0, 0) }
     }
 }
 
