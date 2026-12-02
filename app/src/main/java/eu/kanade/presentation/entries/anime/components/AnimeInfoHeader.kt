@@ -64,9 +64,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -138,14 +136,20 @@ fun AnimeInfoBox(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush = Brush.verticalGradient(colors = listOf(Color.Black, Color.Transparent)),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
                     .alpha(0.45f),
+            )
+
+            // Fades the backdrop into the page so it vanishes smoothly instead of ending on a line.
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.25f to Color.Transparent,
+                            1.0f to Color.Black,
+                        ),
+                    ),
             )
 
             // Anime & source info

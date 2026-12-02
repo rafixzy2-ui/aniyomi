@@ -25,8 +25,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 private val FALLBACK_TINT = Color(0xFF3A3A4A)
-private const val TOP_ALPHA = 0.35f
-private const val BOTTOM_ALPHA = 0.10f
+private const val TOP_ALPHA = 0.00f
+private const val BOTTOM_ALPHA = 0.00f
 
 @Composable
 fun rememberCoverTint(model: Any?): Color? {
@@ -118,6 +118,8 @@ fun Modifier.coverTintBackground(tint: Color?): Modifier = composed {
         label = "CoverTintBackground",
     )
     this.drawBehind {
+        // True black base for the whole entries area.
+        drawRect(color = Color.Black)
         drawRect(
             brush = Brush.verticalGradient(
                 0f to animatedColor.copy(alpha = TOP_ALPHA),
