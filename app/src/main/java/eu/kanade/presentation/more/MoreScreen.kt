@@ -91,11 +91,8 @@ fun MoreScreen(
                 modifier = Modifier.padding(contentPadding),
             ) {
                 item {
-                    LogoHeader()
-                }
-                item {
                     Column(
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         MoreGroup {

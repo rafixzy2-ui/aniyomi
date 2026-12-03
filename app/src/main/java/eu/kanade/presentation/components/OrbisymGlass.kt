@@ -54,40 +54,54 @@ fun Modifier.orbisymGlowBackdrop(): Modifier = drawBehind {
     val width = size.width
     val height = size.height
 
-    // Large violet bloom near the top, fading into nothing.
+    // Deep violet wash over the whole page that thins out towards the bottom,
+    // so the colour never ends in a visible horizontal line while scrolling.
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF4C1D95).copy(alpha = 0.42f),
+                Color(0xFF312E81).copy(alpha = 0.20f),
+                Color.Transparent,
+            ),
+            startY = 0f,
+            endY = height,
+        ),
+    )
+
+    // Bright violet bloom at the very top, just under the title.
     drawRect(
         brush = Brush.radialGradient(
             colors = listOf(
-                Color(0xFF8B5CF6).copy(alpha = 0.55f),
-                Color(0xFF6D28D9).copy(alpha = 0.22f),
+                Color(0xFF8B5CF6).copy(alpha = 0.50f),
+                Color(0xFF6D28D9).copy(alpha = 0.18f),
                 Color.Transparent,
             ),
-            center = Offset(width * 0.5f, height * 0.08f),
+            center = Offset(width * 0.5f, 0f),
+            radius = width * 1.15f,
+        ),
+    )
+
+    // Quieter blue bloom off to the right, so the two colours mix like the references.
+    drawRect(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFF3B82F6).copy(alpha = 0.24f),
+                Color.Transparent,
+            ),
+            center = Offset(width * 1.05f, height * 0.42f),
             radius = width * 0.95f,
         ),
     )
 
-    // A quieter blue bloom off to the side, so the two colours mix like the references.
+    // A last soft violet glow low down, so long lists fade out instead of stopping.
     drawRect(
         brush = Brush.radialGradient(
             colors = listOf(
-                Color(0xFF3B82F6).copy(alpha = 0.30f),
+                Color(0xFF7C3AED).copy(alpha = 0.18f),
                 Color.Transparent,
             ),
-            center = Offset(width * 0.95f, height * 0.32f),
-            radius = width * 0.8f,
-        ),
-    )
-
-    // Deep base tint so the page fades back to black towards the bottom.
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(
-                Color(0xFF1E1B4B).copy(alpha = 0.30f),
-                Color.Transparent,
-            ),
-            startY = 0f,
-            endY = height * 0.75f,
+            center = Offset(width * 0.1f, height * 0.98f),
+            radius = width * 0.9f,
         ),
     )
 }

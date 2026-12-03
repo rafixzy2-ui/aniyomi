@@ -38,8 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
@@ -508,11 +510,14 @@ fun ExtensionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = text,
+            text = text.uppercase(),
             modifier = Modifier
-                .padding(vertical = 8.dp)
+                .padding(vertical = 10.dp)
                 .weight(1f),
-            style = MaterialTheme.typography.header,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.2.sp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
         )
         action()
     }

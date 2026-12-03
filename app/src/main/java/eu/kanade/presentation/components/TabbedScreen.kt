@@ -1,35 +1,42 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import dev.icerock.moko.resources.StringResource
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -98,24 +105,11 @@ fun TabbedScreen(
             )
 
             Column(modifier = Modifier.fillMaxSize()) {
-                FlexibleTabRow(
-                    scrollable = scrollable,
+                OrbisymTabRow(
+                    tabs = tabs,
                     selectedTabIndex = state.currentPage,
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        Tab(
-                            selected = state.currentPage == index,
-                            onClick = { scope.launch { state.animateScrollToPage(index) } },
-                            text = {
-                                TabText(
-                                    text = stringResource(tab.titleRes),
-                                    badgeCount = tab.badgeNumber,
-                                )
-                            },
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
+                    onSelect = { index -> scope.launch { state.animateScrollToPage(index) } },
+                )
 
                 HorizontalPager(
                     modifier = Modifier.fillMaxSize(),
@@ -143,26 +137,73 @@ data class TabContent(
     val navigateUp: (() -> Unit)? = null,
 )
 
+/**
+ * The tab switcher as a row of frosted glass chips, matching the pill shapes used elsewhere.
+ * It scrolls sideways, so wide tab sets such as Browse can always reach every tab.
+ */
 @Composable
-private fun FlexibleTabRow(
-    scrollable: Boolean,
+private fun OrbisymTabRow(
+    tabs: ImmutableList<TabContent>,
     selectedTabIndex: Int,
-    block: @Composable () -> Unit,
+    onSelect: (Int) -> Unit,
 ) {
-    return if (scrollable) {
-        ScrollableTabRow(
-            selectedTabIndex = selectedTabIndex,
-            edgePadding = 13.dp,
-            modifier = Modifier.zIndex(1f),
-        ) {
-            block()
-        }
-    } else {
-        PrimaryTabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier.zIndex(1f),
-        ) {
-            block()
+    val chipShape = RoundedCornerShape(50)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tabs.forEachIndexed { index, tab ->
+            val selected = index == selectedTabIndex
+            Row(
+                modifier = Modifier
+                    .clip(chipShape)
+                    .background(
+                        if (selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                        } else {
+                            Color.White.copy(alpha = 0.07f)
+                        },
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+                        } else {
+                            Color.White.copy(alpha = 0.12f)
+                        },
+                        shape = chipShape,
+                    )
+                    .clickable { onSelect(index) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(tab.titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                    },
+                    maxLines = 1,
+                )
+                if (tab.badgeNumber != null) {
+                    Text(
+                        text = " ${tab.badgeNumber}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
