@@ -54,7 +54,8 @@ fun AnimeSourcesScreen(
         )
         else -> {
             ScrollbarLazyColumn(
-                contentPadding = contentPadding + topSmallPaddingValues,
+                // Extra bottom room so the last sources scroll above the floating navigation bar
+                contentPadding = contentPadding + topSmallPaddingValues + PaddingValues(bottom = 96.dp),
             ) {
                 items(
                     items = state.items,

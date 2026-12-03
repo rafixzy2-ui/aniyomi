@@ -124,7 +124,10 @@ object HomeScreen : Screen() {
                             label = "tabContent",
                         ) { tabState ->
                             tabNavigator.saveableState(key = "currentTab", tabState) {
-                                val contentModifier = if (tabState is eu.kanade.tachiyomi.ui.discover.DiscoverTab) {
+                                val noBottomBand = tabState is eu.kanade.tachiyomi.ui.discover.DiscoverTab ||
+                                    tabState is BrowseTab ||
+                                    tabState is MoreTab
+                                val contentModifier = if (noBottomBand) {
                                     Modifier.fillMaxSize()
                                 } else {
                                     Modifier.fillMaxSize().padding(bottom = 88.dp)
