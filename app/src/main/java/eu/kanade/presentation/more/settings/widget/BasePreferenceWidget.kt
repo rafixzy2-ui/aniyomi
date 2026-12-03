@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.presentation.components.orbisymGlassCard
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
 import kotlinx.coroutines.delay
@@ -48,6 +49,11 @@ internal fun BasePreferenceWidget(
     val minHeight = LocalPreferenceMinHeight.current
     Row(
         modifier = modifier
+            .padding(
+                horizontal = PreferenceCardHorizontalMargin,
+                vertical = PreferenceCardVerticalMargin,
+            )
+            .orbisymGlassCard()
             .highlightBackground(highlighted)
             .sizeIn(minHeight = minHeight)
             .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
@@ -118,6 +124,10 @@ internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier = comp
     )
     Modifier.background(color = highlight)
 }
+
+/** Inset of each frosted glass option row from the edges of the screen. */
+private val PreferenceCardHorizontalMargin = 12.dp
+private val PreferenceCardVerticalMargin = 3.dp
 
 internal val TrailingWidgetBuffer = 16.dp
 internal val PrefsHorizontalPadding = 16.dp
