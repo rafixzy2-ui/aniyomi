@@ -74,7 +74,7 @@ fun TabbedScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .orbisymGlowBackdrop(),
+                .orbisymMeshBackdrop(),
         )
 
         Scaffold(
