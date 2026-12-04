@@ -164,9 +164,13 @@ fun AppBar(
             title = titleContent,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
+                containerColor = backgroundColor ?: if (isActionMode) {
+                    MaterialTheme.colorScheme.surfaceColorAtElevation(elevation = 3.dp)
+                } else {
+                    // Same colour as the page itself, so the bar has no visible edge against
+                    // the page and the glow below it can start seamlessly.
+                    MaterialTheme.colorScheme.background
+                },
             ),
             scrollBehavior = scrollBehavior,
         )

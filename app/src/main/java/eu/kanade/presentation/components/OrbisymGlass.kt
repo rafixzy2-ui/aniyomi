@@ -43,65 +43,60 @@ fun Modifier.orbisymGlass(
 fun Modifier.orbisymGlassCard(): Modifier = this.orbisymGlass(fill = 0.14f, borderAlpha = 0.30f, shape = GlassCard)
 
 /**
- * The soft violet and blue bloom from the design references, painted straight onto the canvas.
+ * The plum-on-black glow from the design references: dark at the very top, a soft magenta bloom
+ * behind the first rows, and everything fading back to black at the bottom.
+ *
+ * The top is left fully black on purpose, so the header bar (which uses the page background colour)
+ * and the content below it read as one continuous surface with no seam and no band.
  *
  * Deliberately only three flat gradient fills: no blur, no animation, no bitmaps, so it costs the
- * same as a plain background colour and cannot stutter while scrolling. The colours are fixed on
- * purpose, so the effect looks identical whichever app theme is selected; because they are drawn
- * with transparency, light themes only get a soft lavender tint instead of unreadable text.
+ * same as a plain background colour and cannot stutter while scrolling. The colours are fixed, so
+ * the effect looks the same whichever app theme is selected; because they are drawn with
+ * transparency, light themes just get a soft tint instead of unreadable text.
  */
 fun Modifier.orbisymGlowBackdrop(): Modifier = drawBehind {
     val width = size.width
     val height = size.height
 
-    // Deep violet wash over the whole page that thins out towards the bottom,
-    // so the colour never ends in a visible horizontal line while scrolling.
+    // Black at the top, deep plum through the middle, black again at the bottom.
     drawRect(
         brush = Brush.verticalGradient(
-            colors = listOf(
-                Color(0xFF4C1D95).copy(alpha = 0.42f),
-                Color(0xFF312E81).copy(alpha = 0.20f),
-                Color.Transparent,
+            colorStops = arrayOf(
+                0.00f to Color.Transparent,
+                0.10f to Color(0xFF3B0F4D).copy(alpha = 0.55f),
+                0.34f to Color(0xFF2A0B3D).copy(alpha = 0.40f),
+                0.66f to Color(0xFF160A2B).copy(alpha = 0.26f),
+                0.90f to Color.Transparent,
             ),
             startY = 0f,
             endY = height,
         ),
     )
 
-    // Bright violet bloom at the very top, just under the title.
+    // The magenta bloom sitting behind the first rows, like the glow around the panel
+    // in the reference. Wide and very soft, so it never reads as a band.
     drawRect(
         brush = Brush.radialGradient(
-            colors = listOf(
-                Color(0xFF8B5CF6).copy(alpha = 0.50f),
-                Color(0xFF6D28D9).copy(alpha = 0.18f),
-                Color.Transparent,
+            colorStops = arrayOf(
+                0.00f to Color(0xFFB31FC0).copy(alpha = 0.34f),
+                0.50f to Color(0xFF7C1FA0).copy(alpha = 0.16f),
+                1.00f to Color.Transparent,
             ),
-            center = Offset(width * 0.5f, 0f),
-            radius = width * 1.15f,
-        ),
-    )
-
-    // Quieter blue bloom off to the right, so the two colours mix like the references.
-    drawRect(
-        brush = Brush.radialGradient(
-            colors = listOf(
-                Color(0xFF3B82F6).copy(alpha = 0.24f),
-                Color.Transparent,
-            ),
-            center = Offset(width * 1.05f, height * 0.42f),
+            center = Offset(width * 0.62f, height * 0.16f),
             radius = width * 0.95f,
         ),
     )
 
-    // A last soft violet glow low down, so long lists fade out instead of stopping.
+    // A cool indigo bloom in the lower right, so it reads deep and glassy
+    // instead of one flat colour.
     drawRect(
         brush = Brush.radialGradient(
-            colors = listOf(
-                Color(0xFF7C3AED).copy(alpha = 0.18f),
-                Color.Transparent,
+            colorStops = arrayOf(
+                0.00f to Color(0xFF2A3FD6).copy(alpha = 0.18f),
+                1.00f to Color.Transparent,
             ),
-            center = Offset(width * 0.1f, height * 0.98f),
-            radius = width * 0.9f,
+            center = Offset(width * 1.02f, height * 0.72f),
+            radius = width * 0.85f,
         ),
     )
 }
