@@ -319,6 +319,9 @@ fun SearchToolbar(
     searchQuery: String?,
     onChangeSearchQuery: (String?) -> Unit,
     modifier: Modifier = Modifier,
+    // Optional bar colour: screens that draw their own backdrop pass Color.Transparent so the
+    // backdrop continues behind the bar instead of being cut off by a coloured strip.
+    backgroundColor: Color? = null,
     titleContent: @Composable () -> Unit = {},
     navigateUp: (() -> Unit)? = null,
     searchEnabled: Boolean = true,
@@ -334,6 +337,7 @@ fun SearchToolbar(
 
     AppBar(
         modifier = modifier,
+        backgroundColor = backgroundColor,
         titleContent = {
             if (searchQuery == null) return@AppBar titleContent()
 
