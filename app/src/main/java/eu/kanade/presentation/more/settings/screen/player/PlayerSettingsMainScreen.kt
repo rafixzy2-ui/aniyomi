@@ -1,10 +1,11 @@
 package eu.kanade.presentation.more.settings.screen.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEachIndexed
 import androidx.core.graphics.ColorUtils
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -38,6 +40,8 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.more.settings.LocalPreferenceInGroup
+import eu.kanade.presentation.more.settings.LocalPreferenceShowDivider
 import eu.kanade.presentation.more.settings.screen.SettingsSearchScreen
 import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSettingsCustomButtonScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
@@ -130,38 +134,54 @@ class PlayerSettingsMainScreen(private val mainSettings: Boolean) : Screen() {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
-                    itemsIndexed(
-                        items = items,
-                        key = { _, item -> item.hashCode() },
-                    ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
+                    item {
+                        Column(
                             modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(
-                                            MaterialTheme.colorScheme.surfaceVariant,
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(Color.White.copy(alpha = 0.06f))
+                                .border(
+                                    width = 1.dp,
+                                    color = Color.White.copy(alpha = 0.12f),
+                                    shape = RoundedCornerShape(22.dp),
+                                ),
+                        ) {
+                            items.fastForEachIndexed { index, item ->
+                                val selected = indexSelected == index
+                                var modifier: Modifier = Modifier
+                                var contentColor = LocalContentColor.current
+                                if (twoPane) {
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .then(
+                                            if (selected) {
+                                                Modifier.background(
+                                                    MaterialTheme.colorScheme.surfaceVariant,
+                                                )
+                                            } else {
+                                                Modifier
+                                            },
                                         )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    if (selected) {
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                }
+                                CompositionLocalProvider(
+                                    LocalContentColor provides contentColor,
+                                    LocalPreferenceInGroup provides true,
+                                    LocalPreferenceShowDivider provides (index > 0),
+                                ) {
+                                    TextPreferenceWidget(
+                                        modifier = modifier,
+                                        title = stringResource(item.titleRes),
+                                        subtitle = item.formatSubtitle(),
+                                        icon = item.icon,
+                                        onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
+                                    )
+                                }
                             }
-                        }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
                         }
                     }
                 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
@@ -37,10 +38,11 @@ fun PreferenceScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val state = rememberLazyListState()
+    val blocks = remember(items) { items.toPreferenceBlocks() }
     val highlightKey = SearchableSettings.highlightKey
     if (highlightKey != null) {
         LaunchedEffect(Unit) {
-            val i = items.findHighlightedIndex(highlightKey)
+            val i = blocks.findHighlightedIndex(highlightKey)
             if (i >= 0) {
                 delay(0.5.seconds)
                 state.animateScrollToItem(i)
@@ -54,38 +56,41 @@ fun PreferenceScreen(
         state = state,
         contentPadding = contentPadding,
     ) {
-        items.fastForEachIndexed { i, preference ->
-            when (preference) {
-                // Create Preference Group
-                is Preference.PreferenceGroup -> {
-                    if (!preference.enabled) return@fastForEachIndexed
-
-                    item {
-                        Column {
-                            PreferenceGroupHeader(title = preference.title)
-                            Column(modifier = PreferenceGroupCardModifier) {
-                                preference.preferenceItems.fastForEachIndexed { index, item ->
-                                    CompositionLocalProvider(
-                                        LocalPreferenceInGroup provides true,
-                                        LocalPreferenceShowDivider provides (index > 0),
-                                    ) {
-                                        PreferenceItem(item = item, highlightKey = highlightKey)
-                                    }
+        blocks.fastForEachIndexed { i, block ->
+            when (block) {
+                // A titled group of options: one card, like a group in the More tab
+                is PreferenceBlock.Section -> item {
+                    Column {
+                        PreferenceGroupHeader(title = block.group.title)
+                        Column(modifier = PreferenceGroupCardModifier) {
+                            block.group.preferenceItems.fastForEachIndexed { index, item ->
+                                CompositionLocalProvider(
+                                    LocalPreferenceInGroup provides true,
+                                    LocalPreferenceShowDivider provides (index > 0),
+                                ) {
+                                    PreferenceItem(item = item, highlightKey = highlightKey)
                                 }
                             }
                         }
-                    }
-                    item {
-                        if (i < items.lastIndex) Spacer(modifier = Modifier.height(12.dp))
+                        if (i < blocks.lastIndex) Spacer(modifier = Modifier.height(12.dp))
                     }
                 }
 
-                // Create Preference Item
-                is Preference.PreferenceItem<*> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                // Options that are not in a group share one card, like a group in the More tab
+                is PreferenceBlock.RowGroup -> item {
+                    Column {
+                        Column(modifier = PreferenceGroupCardModifier) {
+                            block.items.fastForEachIndexed { index, item ->
+                                CompositionLocalProvider(
+                                    LocalPreferenceInGroup provides true,
+                                    LocalPreferenceShowDivider provides (index > 0),
+                                ) {
+                                    PreferenceItem(item = item, highlightKey = highlightKey)
+                                }
+                            }
+                        }
+                        if (i < blocks.lastIndex) Spacer(modifier = Modifier.height(12.dp))
+                    }
                 }
             }
         }
@@ -102,20 +107,41 @@ private val PreferenceGroupCardModifier: Modifier
         .background(Color.White.copy(alpha = 0.06f))
         .border(1.dp, Color.White.copy(alpha = 0.12f), PreferenceGroupShape)
 
-private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
-    var index = 0
+private sealed class PreferenceBlock {
+    class Section(val group: Preference.PreferenceGroup) : PreferenceBlock()
+    class RowGroup(val items: List<Preference.PreferenceItem<*>>) : PreferenceBlock()
+}
+
+private fun List<Preference>.toPreferenceBlocks(): List<PreferenceBlock> {
+    val blocks = mutableListOf<PreferenceBlock>()
+    val looseItems = mutableListOf<Preference.PreferenceItem<*>>()
     for (preference in this) {
         when (preference) {
             is Preference.PreferenceGroup -> {
-                if (!preference.enabled) continue
-                if (preference.preferenceItems.any { it.title == highlightKey }) return index
-                index += 2
+                if (preference.enabled) {
+                    if (looseItems.isNotEmpty()) {
+                        blocks += PreferenceBlock.RowGroup(looseItems.toList())
+                        looseItems.clear()
+                    }
+                    blocks += PreferenceBlock.Section(preference)
+                }
             }
-            else -> {
-                if (preference.title == highlightKey) return index
-                index++
-            }
+            is Preference.PreferenceItem<*> -> looseItems += preference
         }
+    }
+    if (looseItems.isNotEmpty()) {
+        blocks += PreferenceBlock.RowGroup(looseItems.toList())
+    }
+    return blocks
+}
+
+private fun List<PreferenceBlock>.findHighlightedIndex(highlightKey: String): Int {
+    forEachIndexed { index, block ->
+        val found = when (block) {
+            is PreferenceBlock.Section -> block.group.preferenceItems.any { it.title == highlightKey }
+            is PreferenceBlock.RowGroup -> block.items.any { it.title == highlightKey }
+        }
+        if (found) return index
     }
     return -1
 }
