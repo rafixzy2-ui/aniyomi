@@ -1,5 +1,7 @@
 package eu.kanade.presentation.entries.anime.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.outlined.LabelOff
@@ -37,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -51,7 +56,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.ItemCover
-import eu.kanade.presentation.components.orbisymGlassCard
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import me.saket.swipe.SwipeableActionsBox
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -107,7 +111,7 @@ fun AnimeEpisodeListItem(
     )
 
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds().padding(horizontal = 12.dp, vertical = 3.dp).orbisymGlassCard(),
+        modifier = modifier.clipToBounds().padding(horizontal = 12.dp, vertical = 4.dp).episodeGlassCard(),
         startActions = listOfNotNull(start),
         endActions = listOfNotNull(end),
         swipeThreshold = swipeActionThreshold,
@@ -356,6 +360,33 @@ private fun swipeAction(
 }
 
 private val swipeActionThreshold = 56.dp
+
+private val episodeGlassShape = RoundedCornerShape(18.dp)
+
+/**
+ * Frosted glass card for one episode row: a soft white wash that is brightest along the top edge
+ * and fades towards the bottom, wrapped in a light gradient rim, so the row reads as a real pane
+ * of glass floating over the details backdrop. Built from plain gradients only (no blur, no
+ * graphicsLayer), so scrolling costs exactly what it did before.
+ */
+private fun Modifier.episodeGlassCard(): Modifier = this
+    .clip(episodeGlassShape)
+    .background(
+        Brush.verticalGradient(
+            0.0f to Color.White.copy(alpha = 0.17f),
+            0.45f to Color.White.copy(alpha = 0.10f),
+            1.0f to Color.White.copy(alpha = 0.06f),
+        ),
+    )
+    .border(
+        width = 1.dp,
+        brush = Brush.verticalGradient(
+            0.0f to Color.White.copy(alpha = 0.38f),
+            0.60f to Color.White.copy(alpha = 0.16f),
+            1.0f to Color.White.copy(alpha = 0.09f),
+        ),
+        shape = episodeGlassShape,
+    )
 
 @Composable
 private fun EpisodeThumbnail(

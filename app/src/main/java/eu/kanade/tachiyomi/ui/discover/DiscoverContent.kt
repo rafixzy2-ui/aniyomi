@@ -110,30 +110,6 @@ fun OpenOverlay(
                 .background(Color.Black)
                 .clickable(enabled = false) {}
         ) {
-            if (posterUrl != null) {
-                AsyncImage(
-                    model = posterUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    alpha = 0.35f,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to Color.Transparent,
-                                0.5f to MaterialTheme.colorScheme.background.copy(alpha = 0.5f),
-                                1.0f to MaterialTheme.colorScheme.background
-                            )
-                        )
-                    )
-            )
-
             // Close button at top-left
             IconButton(
                 onClick = onDismiss,
@@ -155,23 +131,12 @@ fun OpenOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-                val scale by infiniteTransition.animateFloat(
-                    initialValue = 0.92f,
-                    targetValue = 1.0f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "scale"
-                )
-
                 Box(
                     modifier = Modifier
-                        .size(width = 160.dp, height = 240.dp)
-                        .scale(scale)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .size(width = 128.dp, height = 192.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.05f))
+                        .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
                 ) {
                     if (posterUrl != null) {
                         AsyncImage(
@@ -183,12 +148,12 @@ fun OpenOverlay(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 22.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     color = Color.White,
@@ -198,39 +163,44 @@ fun OpenOverlay(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 when (lookupState) {
                     is LookupState.Loading -> {
-                        var statusText by remember { mutableStateOf("Finding sources...") }
+                        var statusText by remember { mutableStateOf("Finding sources") }
                         LaunchedEffect(Unit) {
                             while (true) {
                                 delay(1200)
-                                statusText = if (statusText == "Finding sources...") "Checking episodes..." else "Finding sources..."
+                                statusText = if (statusText == "Finding sources") "Checking episodes" else "Finding sources"
                             }
                         }
 
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.8f),
-                            textAlign = TextAlign.Center,
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White.copy(alpha = 0.92f),
+                            strokeWidth = 2.dp,
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        LinearProgressIndicator(
-                            modifier = Modifier
-                                .width(200.dp)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp)),
-                            color = MaterialTheme.colorScheme.primary,
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                            ),
+                            color = Color.White.copy(alpha = 0.72f),
+                            textAlign = TextAlign.Center,
                         )
                     }
                     is LookupState.NotFound -> {
                         Text(
                             text = "No playable source found",
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                         )
