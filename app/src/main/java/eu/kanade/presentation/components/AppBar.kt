@@ -169,7 +169,7 @@ fun AppBar(
                 } else {
                     // Same colour as the page itself, so the bar has no visible edge against
                     // the page and the glow below it can start seamlessly.
-                    MaterialTheme.colorScheme.background
+                    Color.Transparent
                 },
             ),
             scrollBehavior = scrollBehavior,

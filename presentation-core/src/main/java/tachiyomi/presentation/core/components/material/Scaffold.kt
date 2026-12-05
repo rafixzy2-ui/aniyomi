@@ -38,6 +38,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
@@ -114,6 +116,7 @@ fun Scaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     // Tachiyomi: Handle consumed window insets
+    val orbisymTopTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
     val remainingWindowInsets = remember { MutableWindowInsets() }
     androidx.compose.material3.Surface(
         modifier = Modifier
@@ -123,8 +126,13 @@ fun Scaffold(
                     it,
                 )
             }
-            .then(modifier),
-        color = containerColor,
+            .then(modifier)
+            .drawWithContent {
+                drawRect(containerColor)
+                drawRect(Brush.verticalGradient(0f to orbisymTopTint, 0.5f to Color.Transparent))
+                drawContent()
+            },
+        color = Color.Transparent,
         contentColor = contentColor,
     ) {
         ScaffoldLayout(

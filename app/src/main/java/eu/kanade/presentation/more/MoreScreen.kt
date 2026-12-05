@@ -80,12 +80,6 @@ fun MoreScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                        0.5f to Color.Transparent,
-                    ),
-                ),
         ) {
             ScrollbarLazyColumn(
                 modifier = Modifier.padding(contentPadding),
