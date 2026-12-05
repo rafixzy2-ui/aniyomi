@@ -21,7 +21,7 @@ private const val TRENDING_QUERY =
     "query { Page(page: 1, perPage: 20) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { id title { romaji english } coverImage { extraLarge large } genres seasonYear format averageScore } } }"
 
 private const val ADDITIONAL_ROWS_QUERY =
-    "query { popular: Page(page:1, perPage:30){ media(type:ANIME, status:RELEASING, sort:POPULARITY_DESC, isAdult:false){ id title{romaji english} coverImage{large} averageScore } } action: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Action\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{large} averageScore } } romance: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Romance\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{large} averageScore } } fantasy: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Fantasy\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{large} averageScore } } }"
+    "query { popular: Page(page:1, perPage:30){ media(type:ANIME, status:RELEASING, sort:POPULARITY_DESC, isAdult:false){ id title{romaji english} coverImage{extraLarge large} averageScore } } action: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Action\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{extraLarge large} averageScore } } romance: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Romance\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{extraLarge large} averageScore } } fantasy: Page(page:1, perPage:30){ media(type:ANIME, genre:\"Fantasy\", sort:SCORE_DESC, isAdult:false){ id title{romaji english} coverImage{extraLarge large} averageScore } } }"
 
 private val discoverJson = Json { ignoreUnknownKeys = true }
 
@@ -179,7 +179,7 @@ class DiscoverScreenModel : StateScreenModel<DiscoverScreenModel.State>(
             Item(
                 id = media.id,
                 title = media.title?.english ?: media.title?.romaji ?: "Unknown",
-                coverUrl = media.coverImage?.large,
+                coverUrl = media.coverImage?.extraLarge ?: media.coverImage?.large,
                 heroImageUrl = media.coverImage?.extraLarge ?: media.coverImage?.large,
                 genres = media.genres.orEmpty(),
                 year = media.seasonYear,
@@ -208,7 +208,7 @@ class DiscoverScreenModel : StateScreenModel<DiscoverScreenModel.State>(
             Item(
                 id = m.id,
                 title = m.title?.english ?: m.title?.romaji ?: "Unknown",
-                coverUrl = m.coverImage?.large,
+                coverUrl = m.coverImage?.extraLarge ?: m.coverImage?.large,
                 heroImageUrl = null,
                 genres = emptyList(),
                 year = null,

@@ -1,18 +1,19 @@
 package eu.kanade.tachiyomi.ui.discover
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,13 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,6 +58,9 @@ fun PremiumPosterCard(
     val cleanedTitle = titleParts.first
     val seasonLabel = titleParts.second
 
+    val cardShape = RoundedCornerShape(16.dp)
+    val badgeShape = RoundedCornerShape(8.dp)
+
     Column(
         modifier = modifier
             .width(140.dp)
@@ -73,8 +75,21 @@ fun PremiumPosterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp)),
+                .shadow(elevation = 10.dp, shape = cardShape, clip = false)
+                .clip(cardShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(
+                    BorderStroke(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.26f),
+                                Color.White.copy(alpha = 0.06f),
+                            ),
+                        ),
+                    ),
+                    cardShape,
+                ),
         ) {
             AsyncImage(
                 model = posterUrl,
@@ -83,42 +98,50 @@ fun PremiumPosterCard(
                 contentScale = ContentScale.Crop,
             )
 
+            // Soft top scrim so the chips stay readable over bright artwork.
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
-                            startY = 150f,
+                            colorStops = arrayOf(
+                                0.0f to Color.Black.copy(alpha = 0.42f),
+                                0.24f to Color.Transparent,
+                            ),
                         ),
                     ),
             )
 
-            // Title on poster
-            Text(
-                text = cleanedTitle.uppercase(),
-                color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
-                lineHeight = 15.sp,
-                letterSpacing = 0.6.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    shadow = Shadow(
-                        color = Color.Black.copy(alpha = 0.6f),
-                        offset = Offset(0f, 2f),
-                        blurRadius = 6f,
-                    ),
-                ),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(10.dp)
-                    .fillMaxWidth(),
-            )
+            if (rankText != null) {
+                val parts = rankText.split(" ", limit = 2)
+                val rankNum = parts.getOrNull(0) ?: ""
+                val rankLabel = parts.getOrNull(1) ?: ""
 
-            // Rating badge
+                PosterBadge(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .background(Color.Black.copy(alpha = 0.55f), badgeShape)
+                        .border(0.5.dp, Color.White.copy(alpha = 0.16f), badgeShape),
+                ) {
+                    Text(
+                        text = rankNum,
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (rankLabel.isNotEmpty()) {
+                        Text(
+                            text = rankLabel.uppercase(),
+                            color = Color.White.copy(alpha = 0.62f),
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 0.8.sp,
+                        )
+                    }
+                }
+            }
+
             val scoreFloat = scoreText?.toFloatOrNull()
             if (scoreFloat != null) {
                 val dotColor = when {
@@ -126,78 +149,24 @@ fun PremiumPosterCard(
                     scoreFloat >= 6.5f -> Color(0xFFD2D531)
                     else -> Color(0xFFF65605)
                 }
-                Box(
+                PosterBadge(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .height(22.dp)
-                        .background(Color.Black.copy(alpha = 0.58f), RoundedCornerShape(6.dp))
-                        .border(0.5.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 7.dp),
-                    contentAlignment = Alignment.Center,
+                        .padding(6.dp)
+                        .background(Color.Black.copy(alpha = 0.55f), badgeShape)
+                        .border(0.5.dp, Color.White.copy(alpha = 0.16f), badgeShape),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(dotColor, CircleShape)
-                        )
-                        Text(
-                            text = scoreText,
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-            }
-
-            // Rank badge
-            if (rankText != null) {
-                val parts = rankText.split(" ", limit = 2)
-                val rankNum = parts.getOrNull(0) ?: ""
-                val rankLabel = parts.getOrNull(1) ?: ""
-
-                val rankNumColor = when (rankNum) {
-                    "#1" -> Color(0xFFFFD54F)
-                    "#2" -> Color(0xFFE0E6EA)
-                    "#3" -> Color(0xFFE8A06A)
-                    else -> Color.White
-                }
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .height(22.dp)
-                        .background(Color.Black.copy(alpha = 0.58f), RoundedCornerShape(6.dp))
-                        .border(0.5.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 7.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = rankNum,
-                            color = rankNumColor,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        if (rankLabel.isNotEmpty()) {
-                            Text(
-                                text = rankLabel.uppercase(),
-                                color = Color.White.copy(alpha = 0.7f),
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Medium,
-                                letterSpacing = 0.8.sp,
-                            )
-                        }
-                    }
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .background(dotColor, CircleShape)
+                    )
+                    Text(
+                        text = scoreText,
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }
@@ -210,16 +179,48 @@ fun PremiumPosterCard(
             }
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // The name lives under the card, like the reference: the studio artwork keeps its own title.
+        Text(
+            text = cleanedTitle,
+            color = Color.White.copy(alpha = 0.95f),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 16.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+
         if (displaySubtitle != null) {
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = displaySubtitle,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+private fun PosterBadge(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .height(23.dp)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            content = content,
+        )
     }
 }
 

@@ -405,33 +405,32 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                                                 Text(
                                                     text = heroItem.title.uppercase(),
                                                     style = TextStyle(
-                                                        fontSize = 40.sp,
+                                                        fontSize = 38.sp,
                                                         fontWeight = FontWeight.Black,
-                                                        letterSpacing = 3.sp,
-                                                        lineHeight = 44.sp,
+                                                        letterSpacing = 0.5.sp,
+                                                        lineHeight = 40.sp,
                                                         textAlign = TextAlign.Center,
                                                         color = Color.White,
-                                                        shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 4f), 12f)
+                                                        shadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 3f), 10f)
                                                     ),
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
-                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Spacer(modifier = Modifier.height(10.dp))
 
+                                                val chipShape = RoundedCornerShape(9.dp)
                                                 val chipModifier = Modifier
-                                                    .clip(RoundedCornerShape(50))
-                                                    .background(Color.White.copy(alpha = 0.14f))
-                                                    .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(50))
-                                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                                                    .clip(chipShape)
+                                                    .background(Color.Black.copy(alpha = 0.35f))
+                                                    .border(1.dp, Color.White.copy(alpha = 0.18f), chipShape)
+                                                    .padding(horizontal = 11.dp, vertical = 6.dp)
 
                                                 val formatYear = listOfNotNull(heroItem.format, heroItem.year?.toString()).joinToString(" · ")
                                                 val genresPart = heroItem.genres.take(2).joinToString(" · ")
                                                 val scorePart = heroItem.score?.let { "★ %.1f".format(it / 10.0) }
 
                                                 Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(horizontal = 20.dp),
+                                                    modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                 ) {
@@ -473,22 +472,21 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                                                         }
                                                     }
                                                 }
-                                                Spacer(modifier = Modifier.height(12.dp))
+                                                Spacer(modifier = Modifier.height(14.dp))
 
                                                 Box(
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(50))
-                                                        .background(Color.White.copy(alpha = 0.18f))
-                                                        .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(50))
+                                                        .background(Color.White.copy(alpha = 0.95f))
                                                         .clickable(onClick = { openAnime(heroItem.title, heroImageUrl) })
-                                                        .padding(horizontal = 20.dp, vertical = 9.dp)
+                                                        .padding(horizontal = 26.dp, vertical = 10.dp)
                                                 ) {
                                                     Text(
                                                         text = "View Details",
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        letterSpacing = 0.5.sp,
-                                                        color = Color.White,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        letterSpacing = 0.2.sp,
+                                                        color = Color.Black.copy(alpha = 0.88f),
                                                     )
                                                 }
                                             }
@@ -532,7 +530,7 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                         Column(modifier = Modifier.padding(vertical = 12.dp)) {
                             Text(
                                 text = "Trending",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                             LazyRow(
@@ -567,7 +565,7 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                         Column(modifier = Modifier.padding(vertical = 12.dp)) {
                             Text(
                                 text = "Top Rated",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                             LazyRow(
@@ -609,7 +607,7 @@ fun DiscoverContent(screenModel: DiscoverScreenModel) {
                                 Column(modifier = Modifier.padding(vertical = 12.dp)) {
                                     Text(
                                         text = sectionTitle,
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                                     )
                                     LazyRow(
