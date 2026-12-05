@@ -39,7 +39,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.StringResource
 import kotlinx.collections.immutable.ImmutableList
@@ -240,16 +242,20 @@ private fun OrbisymTabRow(
 
             Row(
                 modifier = Modifier
-                    .clip(chipShape)
-                    .background(chipBackground)
-                    .border(width = 1.dp, color = chipBorder, shape = chipShape)
+                    .orbisymGlass(
+                        fill = if (selected) 0.16f else 0.04f,
+                        borderAlpha = if (selected) 0.32f else 0.10f,
+                        shape = chipShape,
+                    )
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(tab.titleRes),
-                    style = MaterialTheme.typography.titleSmall,
+                    fontSize = 13.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    letterSpacing = 0.2.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     letterSpacing = 0.2.sp,
                     color = chipText,
@@ -260,7 +266,8 @@ private fun OrbisymTabRow(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = badge.toString(),
-                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
                         fontWeight = FontWeight.Medium,
                         color = chipText.copy(alpha = 0.75f),
                         maxLines = 1,

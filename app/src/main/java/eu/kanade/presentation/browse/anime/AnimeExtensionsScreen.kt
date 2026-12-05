@@ -39,10 +39,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.BaseBrowseItem
@@ -375,20 +377,31 @@ private fun AnimeExtensionItemContent(
             inlineContent = inlineContent,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         // Won't look good but it's not like we can ellipsize overflowing content
         FlowRow(
             modifier = Modifier.secondaryItemAlpha(),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         ) {
-            ProvideTextStyle(value = MaterialTheme.typography.bodySmall) {
+            ProvideTextStyle(
+                value = MaterialTheme.typography.bodySmall.copy(
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 1.3.sp,
+                ),
+            ) {
                 if (extension is AnimeExtension.Installed && extension.lang.isNotEmpty()) {
                     Text(
                         text = LocaleHelper.getSourceDisplayName(
                             extension.lang,
                             LocalContext.current,
-                        ),
+                        ).uppercase(),
                     )
                 }
 

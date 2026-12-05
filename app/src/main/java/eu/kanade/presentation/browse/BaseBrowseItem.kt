@@ -25,8 +25,8 @@ fun BaseBrowseItem(
     Row(
         modifier = modifier
             // A little breathing room so each entry reads as its own frosted glass card
-            .padding(horizontal = 8.dp, vertical = 3.dp)
-            .orbisymGlass(fill = 0.05f, borderAlpha = 0.09f, shape = BrowseRowShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .orbisymGlass(fill = 0.06f, borderAlpha = 0.10f, shape = BrowseRowShape)
             .combinedClickable(
                 onClick = onClickItem,
                 onLongClick = onLongClickItem,
@@ -43,4 +43,4 @@ fun BaseBrowseItem(
     }
 }
 
-private val BrowseRowShape = RoundedCornerShape(18.dp)
+private val BrowseRowShape = RoundedCornerShape(20.dp)

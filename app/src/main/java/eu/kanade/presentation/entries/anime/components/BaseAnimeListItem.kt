@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.entries.components.ItemCover
 import tachiyomi.domain.entries.anime.model.Anime
 import tachiyomi.presentation.core.components.material.padding
@@ -56,8 +58,13 @@ private val defaultContent: @Composable RowScope.(Anime) -> Unit = {
             text = it.title,
             modifier = Modifier
                 .padding(start = MaterialTheme.padding.medium),
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }

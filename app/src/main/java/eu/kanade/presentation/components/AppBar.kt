@@ -420,10 +420,18 @@ fun SearchToolbar(
                         IconButton(
                             onClick = onClick,
                         ) {
-                            Icon(
-                                Icons.Outlined.Search,
-                                contentDescription = stringResource(MR.strings.action_search),
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .orbisymGlass(fill = 0.10f, borderAlpha = 0.22f, shape = CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Search,
+                                    contentDescription = stringResource(MR.strings.action_search),
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
                         }
                     }
                 } else if (searchQuery.isNotEmpty()) {
@@ -442,10 +450,18 @@ fun SearchToolbar(
                                 focusRequester.requestFocus()
                             },
                         ) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = stringResource(MR.strings.action_reset),
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .orbisymGlass(fill = 0.10f, borderAlpha = 0.22f, shape = CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Close,
+                                    contentDescription = stringResource(MR.strings.action_reset),
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
                         }
                     }
                 }
