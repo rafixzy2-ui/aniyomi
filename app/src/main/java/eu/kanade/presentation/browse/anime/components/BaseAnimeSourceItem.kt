@@ -9,12 +9,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.browse.BaseBrowseItem
+import eu.kanade.presentation.browse.BrowseRowShape
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.anime.model.AnimeSource
 import tachiyomi.presentation.core.components.material.padding
@@ -25,6 +28,8 @@ fun BaseAnimeSourceItem(
     source: AnimeSource,
     modifier: Modifier = Modifier,
     showLanguageInContent: Boolean = true,
+    shape: Shape = BrowseRowShape,
+    verticalPadding: Dp = 4.dp,
     onClickItem: () -> Unit = {},
     onLongClickItem: () -> Unit = {},
     icon: @Composable RowScope.(AnimeSource) -> Unit = defaultIcon,
@@ -36,6 +41,8 @@ fun BaseAnimeSourceItem(
     }
     BaseBrowseItem(
         modifier = modifier,
+        shape = shape,
+        verticalPadding = verticalPadding,
         onClickItem = onClickItem,
         onLongClickItem = onLongClickItem,
         icon = { icon.invoke(this, source) },

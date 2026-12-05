@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
@@ -20,11 +20,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.browse.anime.components.BaseAnimeSourceItem
+import eu.kanade.presentation.browse.BrowseRowShape
+import eu.kanade.presentation.browse.browseSectionShape
 import eu.kanade.presentation.components.orbisymGlass
 import eu.kanade.tachiyomi.ui.browse.anime.source.AnimeSourcesScreenModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceScreenModel.Listing
@@ -62,21 +66,21 @@ fun AnimeSourcesScreen(
                 // Extra bottom room so the last sources scroll above the floating navigation bar
                 contentPadding = contentPadding + topSmallPaddingValues + PaddingValues(bottom = 96.dp),
             ) {
-                items(
+                itemsIndexed(
                     items = state.items,
-                    contentType = {
+                    contentType = { _, it ->
                         when (it) {
                             is AnimeSourceUiModel.Header -> "header"
                             is AnimeSourceUiModel.Item -> "item"
                         }
                     },
-                    key = {
+                    key = { _, it ->
                         when (it) {
                             is AnimeSourceUiModel.Header -> it.hashCode()
                             is AnimeSourceUiModel.Item -> "source-${it.source.key()}"
                         }
                     },
-                ) { model ->
+                ) { index, model ->
                     when (model) {
                         is AnimeSourceUiModel.Header -> {
                             AnimeSourceHeader(
@@ -85,6 +89,11 @@ fun AnimeSourcesScreen(
                             )
                         }
                         is AnimeSourceUiModel.Item -> AnimeSourceItem(
+                            shape = browseSectionShape(
+                                isFirst = index == 0 || state.items[index - 1] is AnimeSourceUiModel.Header,
+                                isLast = index == state.items.lastIndex || state.items[index + 1] is AnimeSourceUiModel.Header,
+                            ),
+                            verticalPadding = 0.dp,
                             modifier = Modifier.animateItem(),
                             source = model.source,
                             onClickItem = onClickItem,
@@ -125,10 +134,14 @@ private fun AnimeSourceItem(
     onLongClickItem: (AnimeSource) -> Unit,
     onClickPin: (AnimeSource) -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = BrowseRowShape,
+    verticalPadding: Dp = 4.dp,
 ) {
     BaseAnimeSourceItem(
         modifier = modifier,
         source = source,
+        shape = shape,
+        verticalPadding = verticalPadding,
         onClickItem = { onClickItem(source, Listing.Popular) },
         onLongClickItem = { onLongClickItem(source) },
         action = {

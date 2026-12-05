@@ -37,17 +37,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.BaseBrowseItem
+import eu.kanade.presentation.browse.BrowseRowShape
+import eu.kanade.presentation.browse.browseSectionShape
 import eu.kanade.presentation.browse.anime.components.AnimeExtensionIcon
 import eu.kanade.presentation.browse.manga.ExtensionHeader
 import eu.kanade.presentation.browse.manga.ExtensionTrustDialog
@@ -208,19 +212,21 @@ private fun AnimeExtensionContent(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = items,
-                contentType = { "item" },
-                key = { item ->
+                contentType = { _, _ -> "item" },
+                key = { _, item ->
                     when (item.extension) {
                         is AnimeExtension.Untrusted -> "extension-untrusted-${item.hashCode()}"
                         is AnimeExtension.Installed -> "extension-installed-${item.hashCode()}"
                         is AnimeExtension.Available -> "extension-available-${item.hashCode()}"
                     }
                 },
-            ) { item ->
+            ) { index, item ->
                 AnimeExtensionItem(
                     item = item,
+                    shape = browseSectionShape(isFirst = index == 0, isLast = index == items.lastIndex),
+                    verticalPadding = 0.dp,
                     modifier = Modifier.animateItemFastScroll(),
                     onClickItem = {
                         when (it) {
@@ -285,10 +291,14 @@ private fun AnimeExtensionItem(
     onClickItemCancel: (AnimeExtension) -> Unit,
     onClickItemAction: (AnimeExtension) -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = BrowseRowShape,
+    verticalPadding: Dp = 4.dp,
     onClickItemSecondaryAction: (AnimeExtension) -> Unit,
 ) {
     val (extension, installStep) = item
     BaseBrowseItem(
+        shape = shape,
+        verticalPadding = verticalPadding,
         modifier = modifier
             .combinedClickable(
                 onClick = { onClickItem(extension) },
