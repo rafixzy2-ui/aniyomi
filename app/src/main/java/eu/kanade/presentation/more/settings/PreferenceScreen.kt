@@ -1,6 +1,14 @@
 package eu.kanade.presentation.more.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -55,18 +63,20 @@ fun PreferenceScreen(
                     item {
                         Column {
                             PreferenceGroupHeader(title = preference.title)
+                            Column(modifier = PreferenceGroupCardModifier) {
+                                preference.preferenceItems.fastForEachIndexed { index, item ->
+                                    CompositionLocalProvider(
+                                        LocalPreferenceInGroup provides true,
+                                        LocalPreferenceShowDivider provides (index > 0),
+                                    ) {
+                                        PreferenceItem(item = item, highlightKey = highlightKey)
+                                    }
+                                }
+                            }
                         }
-                    }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
                     }
                     item {
-                        if (i < items.lastIndex) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
+                        if (i < items.lastIndex) Spacer(modifier = Modifier.height(12.dp))
                     }
                 }
 
@@ -82,16 +92,30 @@ fun PreferenceScreen(
     }
 }
 
+private val PreferenceGroupShape = RoundedCornerShape(22.dp)
+
+private val PreferenceGroupCardModifier: Modifier
+    @Composable get() = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 12.dp)
+        .clip(PreferenceGroupShape)
+        .background(Color.White.copy(alpha = 0.06f))
+        .border(1.dp, Color.White.copy(alpha = 0.12f), PreferenceGroupShape)
+
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
-    return flatMap {
-        if (it is Preference.PreferenceGroup) {
-            buildList<String?> {
-                add(null) // Header
-                addAll(it.preferenceItems.map { groupItem -> groupItem.title })
-                add(null) // Spacer
+    var index = 0
+    for (preference in this) {
+        when (preference) {
+            is Preference.PreferenceGroup -> {
+                if (!preference.enabled) continue
+                if (preference.preferenceItems.any { it.title == highlightKey }) return index
+                index += 2
             }
-        } else {
-            listOf(it.title)
+            else -> {
+                if (preference.title == highlightKey) return index
+                index++
+            }
         }
-    }.indexOfFirst { it == highlightKey }
+    }
+    return -1
 }

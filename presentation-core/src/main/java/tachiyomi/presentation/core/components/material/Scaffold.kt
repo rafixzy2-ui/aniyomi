@@ -34,8 +34,10 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithContent
@@ -50,6 +52,8 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxBy
 import kotlin.math.max
+
+private val LocalOrbisymBackdropPainted = staticCompositionLocalOf { false }
 
 /**
  * <a href="https://material.io/design/layout/understanding-layout.html" class="external" target="_blank">Material Design layout</a>.
@@ -116,7 +120,17 @@ fun Scaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     // Tachiyomi: Handle consumed window insets
+    val orbisymBackdropPainted = LocalOrbisymBackdropPainted.current
     val orbisymTopTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+    val orbisymBackdrop = if (orbisymBackdropPainted) {
+        Modifier
+    } else {
+        Modifier.drawWithContent {
+            drawRect(containerColor)
+            drawRect(Brush.verticalGradient(0f to orbisymTopTint, 0.5f to Color.Transparent))
+            drawContent()
+        }
+    }
     val remainingWindowInsets = remember { MutableWindowInsets() }
     androidx.compose.material3.Surface(
         modifier = Modifier
@@ -127,14 +141,11 @@ fun Scaffold(
                 )
             }
             .then(modifier)
-            .drawWithContent {
-                drawRect(containerColor)
-                drawRect(Brush.verticalGradient(0f to orbisymTopTint, 0.5f to Color.Transparent))
-                drawContent()
-            },
+            .then(orbisymBackdrop),
         color = Color.Transparent,
         contentColor = contentColor,
     ) {
+        CompositionLocalProvider(LocalOrbisymBackdropPainted provides true) {
         ScaffoldLayout(
             fabPosition = floatingActionButtonPosition,
             topBar = { topBar(topBarScrollBehavior) },
@@ -145,6 +156,7 @@ fun Scaffold(
             contentWindowInsets = remainingWindowInsets,
             fab = floatingActionButton,
         )
+        }
     }
 }
 

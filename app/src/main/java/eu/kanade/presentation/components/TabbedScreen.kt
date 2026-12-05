@@ -69,7 +69,6 @@ fun TabbedScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
     ) {
         Box(
             modifier = Modifier
@@ -77,7 +76,7 @@ fun TabbedScreen(
         )
 
         Scaffold(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 if (titleRes != null) {
                     val tab = tabs[state.currentPage]
@@ -240,12 +239,12 @@ private fun OrbisymTabRow(
             Row(
                 modifier = Modifier
                     .orbisymGlass(
-                        fill = if (selected) 0.16f else 0.04f,
-                        borderAlpha = if (selected) 0.32f else 0.10f,
+                        fill = if (selected) 0.10f else 0.03f,
+                        borderAlpha = if (selected) 0.18f else 0.12f,
                         shape = chipShape,
                     )
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

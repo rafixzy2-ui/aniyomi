@@ -33,6 +33,9 @@ import tachiyomi.presentation.core.util.collectAsState
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
 val LocalPreferenceMinHeight = compositionLocalOf(structuralEqualityPolicy()) { 56.dp }
 
+val LocalPreferenceInGroup = compositionLocalOf(structuralEqualityPolicy()) { false }
+val LocalPreferenceShowDivider = compositionLocalOf(structuralEqualityPolicy()) { false }
+
 @Composable
 fun StatusWrapper(
     item: Preference.PreferenceItem<*>,

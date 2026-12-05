@@ -25,7 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.composed
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.orbisymGlassCard
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
+import eu.kanade.presentation.more.settings.LocalPreferenceInGroup
+import eu.kanade.presentation.more.settings.LocalPreferenceShowDivider
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -47,13 +51,24 @@ internal fun BasePreferenceWidget(
 ) {
     val highlighted = LocalPreferenceHighlighted.current
     val minHeight = LocalPreferenceMinHeight.current
+    val inGroup = LocalPreferenceInGroup.current
+    val showDivider = LocalPreferenceShowDivider.current
+    val dividerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)
+
     Row(
         modifier = modifier
-            .padding(
-                horizontal = PreferenceCardHorizontalMargin,
-                vertical = PreferenceCardVerticalMargin,
+            .then(
+                if (inGroup) {
+                    Modifier.preferenceGroupDivider(show = showDivider, color = dividerColor)
+                } else {
+                    Modifier
+                        .padding(
+                            horizontal = PreferenceCardHorizontalMargin,
+                            vertical = PreferenceCardVerticalMargin,
+                        )
+                        .orbisymGlassCard()
+                },
             )
-            .orbisymGlassCard()
             .highlightBackground(highlighted)
             .sizeIn(minHeight = minHeight)
             .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
@@ -133,3 +148,17 @@ internal val TrailingWidgetBuffer = 16.dp
 internal val PrefsHorizontalPadding = 16.dp
 internal val PrefsVerticalPadding = 16.dp
 internal val TitleFontSize = 16.sp
+
+/** A hairline above a row so a group of rows reads as one card, like the More tab. */
+internal fun Modifier.preferenceGroupDivider(show: Boolean, color: Color): Modifier = if (!show) {
+    this
+} else {
+    this.drawBehind {
+        drawLine(
+            color = color,
+            start = Offset(PrefsHorizontalPadding.toPx(), 0f),
+            end = Offset(size.width, 0f),
+            strokeWidth = 1.dp.toPx(),
+        )
+    }
+}
