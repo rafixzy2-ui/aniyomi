@@ -39,9 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.StringResource
 import kotlinx.collections.immutable.ImmutableList
@@ -256,8 +254,6 @@ private fun OrbisymTabRow(
                     fontSize = 13.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     letterSpacing = 0.2.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    letterSpacing = 0.2.sp,
                     color = chipText,
                     maxLines = 1,
                 )
@@ -267,7 +263,6 @@ private fun OrbisymTabRow(
                     Text(
                         text = badge.toString(),
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
                         fontWeight = FontWeight.Medium,
                         color = chipText.copy(alpha = 0.75f),
                         maxLines = 1,
